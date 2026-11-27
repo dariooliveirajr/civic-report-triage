@@ -9,6 +9,8 @@ An ADR records one decision: the situation, the options, what was chosen and why
 | [0001](0001-backend-boundary.md) | One backend codebase with three entry points | Accepted | 2026-11-26 |
 | [0002](0002-koeln-only-data-model.md) | Köln only: no `city` column in the data model | Accepted | 2026-11-26 |
 | [0003](0003-code-structure.md) | Strategic DDD with domain folders, interfaces only at external boundaries | Accepted | 2026-11-27 |
+| [0004](0004-sql-migrations-no-orm.md) | Plain SQL migrations, no ORM in v0.1 | Accepted | 2026-11-27 |
+| [0005](0005-domain-prefixed-table-names.md) | Table names start with their domain: `reports_import_runs` | Accepted | 2026-11-27 |
 
 Each ADR uses the same sections: Context, Options, Decision, Consequences, Revisit when.
 

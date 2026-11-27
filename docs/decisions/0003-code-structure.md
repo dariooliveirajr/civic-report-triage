@@ -73,4 +73,4 @@ v0.2 rules become rich (many rules, priorities, service levels, overrides). Tria
 
 ---
 
-[← ADR 0002](0002-koeln-only-data-model.md) · [Decisions index](README.md)
+[← ADR 0002](0002-koeln-only-data-model.md) · [Decisions index](README.md) · [ADR 0004 →](0004-sql-migrations-no-orm.md)

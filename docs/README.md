@@ -27,7 +27,7 @@ The same words are used in the code, the docs and the UI (the ubiquitous languag
 | Adapter | The code that turns one city's Open311 records into the app's report schema. Today only the Köln adapter exists. |
 | Ingestion | Umbrella word for getting outside data into the app. Two pipelines: report import and service page indexing. Both run as scripts, never during a request. |
 | Import | Copying Köln reports into the `reports` table: fetch a date window, map the fields, upsert. Command: `npm run import-reports`. |
-| Import run | One run of the import over a date window. Its finish time is the "data as of" time shown in the UI. |
+| Import run | One run of the import over a date window, stored in `reports_import_runs`. Its finish time is the "data as of" time shown in the UI. |
 | Service page | A public page on stadt-koeln.de that explains a city service (who is responsible, what happens next). Listed in [`service-pages/sources.yaml`](../service-pages/sources.yaml). |
 | Indexing | Making service pages searchable: fetch, extract the text, split into chunks, embed, store. Command: `npm run index-service-pages`. Reports are never indexed. |
 | Knowledge base | RAG role word: the indexed service pages as the drafter sees them. The only material a draft may use. Not used as a folder or table name. |
