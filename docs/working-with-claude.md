@@ -33,6 +33,27 @@ Parts I mark "mine" I write myself; the AI only gives hints and reviews.
 
 Newest first. Each entry: the situation, what the AI did, what I decided, and the lesson.
 
+### 2026-11-27 · A rollback that "succeeded" and left the table behind
+
+- **Situation:** Issue #3. I renamed my table to `reports_import_runs` in the up migration, but the down migration still said `DROP TABLE IF EXISTS import_runs`.
+- **AI:** Had warned earlier that `IF EXISTS` hides mistakes. When the next migration failed with "relation already exists", it traced the cause: every rollback had dropped nothing, quietly, and the real table stayed.
+- **I decided:** Keep the new name, make up and down match, and record the name as [ADR 0005](decisions/0005-domain-prefixed-table-names.md).
+- **Lesson:** A down migration is code that never runs until you need it. Run up, down, up once for every new migration.
+
+### 2026-11-27 · Taking back a slice I had kept for myself
+
+- **Situation:** Issue #3, slice 3 (the first two tables) was marked "written by me". My first draft was a generic template that did not match the data model.
+- **AI:** Pointed out what did not match (columns, id, timestamp types) without writing the SQL, as agreed.
+- **I decided:** To ask the AI for the SQL after all, then review it, test it and choose the table name myself. The issue checklist says who did what.
+- **Lesson:** "Mine" is a learning goal, not a rule against help. Changing it is fine when it is said openly and the review stays mine.
+
+### 2026-11-27 · Doctrine habits: why are migrations written by hand?
+
+- **Situation:** Issue #3, before the first tables. In Symfony, Doctrine generated migrations from entity classes. I asked whether the zod schemas could do the same.
+- **AI:** Explained that the zod schemas describe the Köln record, not the table (in Symfony terms the DTO, not the entity), and named Drizzle ORM as the real Doctrine-like option.
+- **I decided:** Plain SQL migrations for v0.1, Drizzle as the candidate when the schema grows, recorded as [ADR 0004](decisions/0004-sql-migrations-no-orm.md).
+- **Lesson:** Questioning a tool choice from another stack is worth it. Here the answer was "not yet", with a clear condition for when it changes.
+
 ### 2026-11-27 · A "harmless" audit warning
 
 - **Situation:** Issue #3 added `node-pg-migrate`. `npm audit` reported 3 moderate findings in `glob` and `minimatch`, pulled in by the migration tool.
