@@ -33,6 +33,13 @@ Parts I mark "mine" I write myself; the AI only gives hints and reviews.
 
 Newest first. Each entry: the situation, what the AI did, what I decided, and the lesson.
 
+### 2026-11-27 · A "harmless" audit warning
+
+- **Situation:** Issue #3 added `node-pg-migrate`. `npm audit` reported 3 moderate findings in `glob` and `minimatch`, pulled in by the migration tool.
+- **AI:** Recommended accepting the risk for now: dev-only tool, it only reads our own migration folder, and the offered fix downgraded the tool to an older major version.
+- **I decided:** Not to accept a warning I did not understand. I asked what it was, and the AI found a third option: an npm `overrides` entry that lifts only the migration tool's `glob` to the fixed version. Audit now reports 0 findings, and the migrations were tested again (up, down, re-run, create).
+- **Lesson:** "Low risk" is not a reason to skip understanding a warning. Asking about it turned "accept or downgrade" into a real fix.
+
 ### 2026-11-27 · A dependency hidden in the issue order
 
 - **Situation:** Issue #3 asked for the chunk table, including its embedding column.
