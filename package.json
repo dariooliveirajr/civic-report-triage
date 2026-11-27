@@ -17,7 +17,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm test --workspaces --if-present"
+    "test": "npm test --workspaces --if-present",
+    "db:migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up --migrations-dir db/migrations --check-order",
+    "db:migration:create": "node-pg-migrate create --migrations-dir db/migrations --migration-file-language sql"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -25,9 +27,15 @@
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.14.0",
+    "node-pg-migrate": "^9.0.0",
     "prettier": "^3.10.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "node-pg-migrate": {
+      "glob": "^14.0.6"
+    }
   }
 }
