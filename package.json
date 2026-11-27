@@ -19,7 +19,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
     "db:migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up --migrations-dir db/migrations --check-order",
-    "db:migration:create": "node-pg-migrate create --migrations-dir db/migrations --migration-file-language sql"
+    "db:migration:create": "node-pg-migrate create --migrations-dir db/migrations --migration-file-language sql",
+    "db:migrate:down": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js down --migrations-dir db/migrations"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
