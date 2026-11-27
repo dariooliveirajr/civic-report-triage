@@ -10,7 +10,12 @@ describe("GET /health", () => {
   });
 
   it("returns status ok", async () => {
-    fastifyApp = buildApp({ HOST: "127.0.0.1", PORT: 3000, LOG_LEVEL: "silent" });
+    fastifyApp = buildApp({
+      HOST: "127.0.0.1",
+      PORT: 3000,
+      LOG_LEVEL: "silent",
+      DATABASE_URL: "postgres://triage:triage@localhost:5432/triage",
+    });
 
     const response = await fastifyApp.inject({ method: "GET", url: "/health" });
 
