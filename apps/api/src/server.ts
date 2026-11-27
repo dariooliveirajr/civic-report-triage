@@ -1,5 +1,6 @@
 import { buildApp } from "./app.js";
 import { loadConfig, type Config } from "./config.js";
+import { createDatabasePool } from "./db.js";
 
 let config: Config;
 try {
@@ -10,7 +11,20 @@ try {
   process.exit(1);
 }
 
-const fastifyApp = buildApp(config);
+const databasePool = createDatabasePool(config);
+const fastifyApp = buildApp(config, databasePool);
+
+// An idle connection can fail (Postgres restarts). Without a listener the
+// pool's "error" event would crash the process; the next query reconnects.
+// Logs message and code only: the error carries the pg client with its connection settings.
+databasePool.on("error", (error: Error & { code?: string }) =>
+  fastifyApp.log.error(
+    { message: error.message, code: error.code },
+    "Idle database connection failed",
+  ),
+);
+// Runs on close(): finish requests first, then close the connections.
+fastifyApp.addHook("onClose", () => databasePool.end());
 
 // Graceful shutdown: Ctrl+C sends SIGINT, Docker/ECS send SIGTERM.
 // close() stops new connections and lets requests in progress finish.
