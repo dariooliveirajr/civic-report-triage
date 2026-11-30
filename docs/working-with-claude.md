@@ -33,40 +33,12 @@ Parts I mark "mine" I write myself; the AI only gives hints and reviews.
 
 Only moments that changed the design, scope or architecture; small coding moments are left out. Newest first. Each entry: the situation, what the AI did, what I decided, and the lesson.
 
-### 2026-11-30 · The README step found after the pull request was open
-
-- **Situation:** Issue #3 added a database, migrations and integration tests. `CLAUDE.md` says the README must stay a current 60-second tour for reviewers.
-- **AI:** Noticed only after opening the pull request that the README had no steps to start the database or run the new tests.
-- **I decided:** Add a "Run it locally" section to the same pull request before merging, and update the PR description to match.
-- **Lesson:** A rule that lives only in `CLAUDE.md` gets checked at the end, if at all. "README updated" belongs in the slice checklist, next to the code steps.
-
-### 2026-11-30 · "Commit everything" became two commits
-
-- **Situation:** Issue #3. I asked to commit everything and push. The working tree had the new integration test and an unrelated `api` service in Docker Compose.
-- **AI:** Split the changes into two commits, one per topic, as the project rules ask, and said why.
-- **I decided:** Kept the split. The Compose service can now be reverted without losing the test.
-- **Lesson:** Write your rules down so the AI can hold you to them when you are in a hurry.
-
-### 2026-11-30 · The test panel contradicted the AI
-
-- **Situation:** Issue #3. I wanted to debug the integration test in VS Code's Vitest extension.
-- **AI:** Said the extension finds every test file. My screenshot showed the integration test was missing. The AI then ran Vitest from the command line, saw that it did find the file, and called its explanation (a stale scan from when the file did not compile) a guess.
-- **I decided:** Trust what the tool shows over what the AI expects, and check with a refresh before changing any config.
-- **Lesson:** An AI's description of a tool is a hypothesis. A screenshot or a command's output settles it.
-
 ### 2026-11-27 · A rollback that "succeeded" and left the table behind
 
 - **Situation:** Issue #3. I renamed my table to `reports_import_runs` in the up migration, but the down migration still said `DROP TABLE IF EXISTS import_runs`.
 - **AI:** Had warned earlier that `IF EXISTS` hides mistakes. When the next migration failed with "relation already exists", it traced the cause: every rollback had dropped nothing, quietly, and the real table stayed.
 - **I decided:** Keep the new name, make up and down match, and record the name as [ADR 0005](decisions/0005-domain-prefixed-table-names.md).
 - **Lesson:** A down migration is code that never runs until you need it. Run up, down, up once for every new migration.
-
-### 2026-11-27 · Taking back a slice I had kept for myself
-
-- **Situation:** Issue #3, slice 3 (the first two tables) was marked "written by me". My first draft was a generic template that did not match the data model.
-- **AI:** Pointed out what did not match (columns, id, timestamp types) without writing the SQL, as agreed.
-- **I decided:** To ask the AI for the SQL after all, then review it, test it and choose the table name myself. The issue checklist says who did what.
-- **Lesson:** "Mine" is a learning goal, not a rule against help. Changing it is fine when it is said openly and the review stays mine.
 
 ### 2026-11-27 · Doctrine habits: why are migrations written by hand?
 
@@ -103,27 +75,6 @@ Only moments that changed the design, scope or architecture; small coding moment
 - **I decided:** The provider is not chosen yet. The docs say "LLM API" and "embedding API" until the client issue (#8) decides.
 - **Lesson:** An AI fills gaps with plausible defaults from whatever it finds in the repo. Check what was decided and what was only assumed.
 
-### 2026-11-27 · Breaking my own rule, on purpose
-
-- **Situation:** Splitting the design document into seven files, all docs, no code.
-- **AI:** Followed the cycle and planned nine slices with a stop after each.
-- **I decided:** No slices for this session: write everything, I review it all at once. Docs are low risk and easy to review as a whole; the time saved goes back into the schedule.
-- **Lesson:** A process serves a goal. Relax it deliberately for low-risk work, and keep it for code.
-
-### 2026-11-27 · The AI as a critic of the schedule
-
-- **Situation:** I asked for a large documentation restructure.
-- **AI:** Before starting, pointed out that the day's planned issues (#5–#11) had not started and that four working days were left for 20 issues.
-- **I decided:** Timebox the docs to one day and record planned versus actual in [Project management](project-management.md).
-- **Lesson:** Ask the AI to argue against your plan, not only to execute it.
-
-### 2026-11-26 · Rejecting a file edit to see the content first
-
-- **Situation:** We had agreed to write an ADR and redraw the architecture diagram.
-- **AI:** Started editing the old `DESIGN.md` straight away.
-- **I decided:** Rejected the edit and asked what the ADR would say. The AI showed the full draft in chat first; only then was it written.
-- **Lesson:** Rejecting a tool call is a normal review step. Read the content before it lands in a file.
-
 ### 2026-11-26 · Questioning the product premise
 
 - **Situation:** Planning the data model, I asked: who actually does the triage, and if forwarding is that simple, why is it not automated?
@@ -151,34 +102,6 @@ Only moments that changed the design, scope or architecture; small coding moment
 - **AI:** Compared the cost of adding it now with adding it later (one migration).
 - **I decided:** No column now, and the decision recorded as [ADR 0002](decisions/0002-koeln-only-data-model.md) with the migration it would take later.
 - **Lesson:** AI-written specs carry assumptions from earlier conversations. Question every field you cannot explain.
-
-### 2026-11-26 · The approval dialog covered the answer
-
-- **Situation:** In plan mode I left comments on the plan.
-- **AI:** Answered them and opened the approval dialog in the same turn. The dialog covered the answer, and I approved a plan I had not read.
-- **I decided:** The AI never opens the approval dialog until I say "ready". The rule is saved in its memory.
-- **Lesson:** Do not let the tool's flow set the pace of your decisions.
-
-### 2026-11-26 · Where the plan lives
-
-- **Situation:** I asked how many slices the pull request for #2 had. The answer existed only in the chat.
-- **AI:** Had kept the plan in the conversation.
-- **I decided:** Every issue gets its slice plan as a checklist comment, ticked off with commit hashes.
-- **Lesson:** Put the AI's plan where the work is tracked, not in a chat that disappears.
-
-### 2026-11-26 · Rejecting a draft for its names
-
-- **Situation:** The first config module for the API (#2).
-- **AI:** Wrote it with short names common in the ecosystem: `z` for zod, `env`, `app`.
-- **I decided:** Rejected the draft. Full words everywhere (`import * as zod from "zod"`, `environment`, `fastifyApp`), saved as a rule in the AI's memory so I say it once.
-- **Lesson:** An assistant follows the ecosystem's habits by default. Readability rules are yours to set, and they only stick if they are written down.
-
-### 2026-11-25 · Conventions are mine
-
-- **Situation:** The first branch (#1).
-- **AI:** Named it `feat/1-monorepo-skeleton`.
-- **I decided:** `feature/<issue>-<slug>` for features, `docs/<slug>` for doc-only changes, saved in memory.
-- **Lesson:** Small conventions are cheap to set on day one and expensive to clean up later.
 
 ## What I check in AI output
 
