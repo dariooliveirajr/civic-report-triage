@@ -33,6 +33,41 @@ Parts I mark "mine" I write myself; the AI only gives hints and reviews.
 
 Newest first. Each entry: the situation, what the AI did, what I decided, and the lesson.
 
+### 2026-11-30 · The README step found after the pull request was open
+
+- **Situation:** Issue #3 added a database, migrations and integration tests. `CLAUDE.md` says the README must stay a current 60-second tour for reviewers.
+- **AI:** Noticed only after opening the pull request that the README had no steps to start the database or run the new tests.
+- **I decided:** Add a "Run it locally" section to the same pull request before merging, and update the PR description to match.
+- **Lesson:** A rule that lives only in `CLAUDE.md` gets checked at the end, if at all. "README updated" belongs in the slice checklist, next to the code steps.
+
+### 2026-11-30 · "Commit everything" became two commits
+
+- **Situation:** Issue #3. I asked to commit everything and push. The working tree had the new integration test and an unrelated `api` service in Docker Compose.
+- **AI:** Split the changes into two commits, one per topic, as the project rules ask, and said why.
+- **I decided:** Kept the split. The Compose service can now be reverted without losing the test.
+- **Lesson:** Write your rules down so the AI can hold you to them when you are in a hurry.
+
+### 2026-11-30 · The test panel contradicted the AI
+
+- **Situation:** Issue #3. I wanted to debug the integration test in VS Code's Vitest extension.
+- **AI:** Said the extension finds every test file. My screenshot showed the integration test was missing. The AI then ran Vitest from the command line, saw that it did find the file, and called its explanation (a stale scan from when the file did not compile) a guess.
+- **I decided:** Trust what the tool shows over what the AI expects, and check with a refresh before changing any config.
+- **Lesson:** An AI's description of a tool is a hypothesis. A screenshot or a command's output settles it.
+
+### 2026-11-30 · Explaining back: what really guarantees the row
+
+- **Situation:** Issue #3, the integration test that checks both tables and the `vector` extension in one query.
+- **AI:** Asked why the new query can never return zero rows.
+- **I decided:** I answered "because `to_regclass` always returns one row". The AI corrected it: the outer `SELECT` without `FROM` gives exactly one row, and a subquery that finds nothing only puts `NULL` in its column.
+- **Lesson:** An answer that is almost right is the most useful kind to explain back. It shows exactly which part of the model is missing.
+
+### 2026-11-30 · A TODO that taught slightly the wrong thing
+
+- **Situation:** Issue #3. The AI left me a TODO: rewrite the check as one query, "one scalar subquery per check".
+- **AI:** Its own wording made me wrap all three checks in `(SELECT …)`. In review it pointed out that only the `pg_extension` lookup needs it; `to_regclass(...)` is already a single value.
+- **I decided:** Remove the two unneeded wrappers, compare the whole row with one `toEqual`, and type the row so a wrong column name fails in the editor.
+- **Lesson:** Instructions from an AI are a simplification too. Ask why each part is needed before copying it everywhere.
+
 ### 2026-11-27 · A rollback that "succeeded" and left the table behind
 
 - **Situation:** Issue #3. I renamed my table to `reports_import_runs` in the up migration, but the down migration still said `DROP TABLE IF EXISTS import_runs`.
