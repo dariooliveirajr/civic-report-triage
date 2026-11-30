@@ -31,7 +31,28 @@ Parts I mark "mine" I write myself; the AI only gives hints and reviews.
 
 ## Friction log
 
-Newest first. Each entry: the situation, what the AI did, what I decided, and the lesson.
+Only moments that changed the design, scope or architecture; small coding moments are left out. Newest first. Each entry: the situation, what the AI did, what I decided, and the lesson.
+
+### 2026-11-27 · A rollback that "succeeded" and left the table behind
+
+- **Situation:** Issue #3. I renamed my table to `reports_import_runs` in the up migration, but the down migration still said `DROP TABLE IF EXISTS import_runs`.
+- **AI:** Had warned earlier that `IF EXISTS` hides mistakes. When the next migration failed with "relation already exists", it traced the cause: every rollback had dropped nothing, quietly, and the real table stayed.
+- **I decided:** Keep the new name, make up and down match, and record the name as [ADR 0005](decisions/0005-domain-prefixed-table-names.md).
+- **Lesson:** A down migration is code that never runs until you need it. Run up, down, up once for every new migration.
+
+### 2026-11-27 · Doctrine habits: why are migrations written by hand?
+
+- **Situation:** Issue #3, before the first tables. In Symfony, Doctrine generated migrations from entity classes. I asked whether the zod schemas could do the same.
+- **AI:** Explained that the zod schemas describe the Köln record, not the table (in Symfony terms the DTO, not the entity), and named Drizzle ORM as the real Doctrine-like option.
+- **I decided:** Plain SQL migrations for v0.1, Drizzle as the candidate when the schema grows, recorded as [ADR 0004](decisions/0004-sql-migrations-no-orm.md).
+- **Lesson:** Questioning a tool choice from another stack is worth it. Here the answer was "not yet", with a clear condition for when it changes.
+
+### 2026-11-27 · A "harmless" audit warning
+
+- **Situation:** Issue #3 added `node-pg-migrate`. `npm audit` reported 3 moderate findings in `glob` and `minimatch`, pulled in by the migration tool.
+- **AI:** Recommended accepting the risk for now: dev-only tool, it only reads our own migration folder, and the offered fix downgraded the tool to an older major version.
+- **I decided:** Not to accept a warning I did not understand. I asked what it was, and the AI found a third option: an npm `overrides` entry that lifts only the migration tool's `glob` to the fixed version. Audit now reports 0 findings, and the migrations were tested again (up, down, re-run, create).
+- **Lesson:** "Low risk" is not a reason to skip understanding a warning. Asking about it turned "accept or downgrade" into a real fix.
 
 ### 2026-11-27 · A dependency hidden in the issue order
 
@@ -53,34 +74,6 @@ Newest first. Each entry: the situation, what the AI did, what I decided, and th
 - **AI:** Named two specific LLM and embedding providers as if they were chosen. It had taken them from placeholder keys in `.env.example`.
 - **I decided:** The provider is not chosen yet. The docs say "LLM API" and "embedding API" until the client issue (#8) decides.
 - **Lesson:** An AI fills gaps with plausible defaults from whatever it finds in the repo. Check what was decided and what was only assumed.
-
-### 2026-11-27 · Fixing a wrong fact at its source
-
-- **Situation:** The AI kept describing my experience with a number of years that only counted my last job.
-- **AI:** Had compressed my profile into one short fact in its memory and repeated it, including in a draft of these docs.
-- **I decided:** Correct it where the AI reads it, not just in the reply: its project memory and the profile document other sessions use. Public docs now say "my professional work", without a number.
-- **Lesson:** When an AI repeats a mistake, fix the source it learned it from, or it comes back in the next session.
-
-### 2026-11-27 · Breaking my own rule, on purpose
-
-- **Situation:** Splitting the design document into seven files, all docs, no code.
-- **AI:** Followed the cycle and planned nine slices with a stop after each.
-- **I decided:** No slices for this session: write everything, I review it all at once. Docs are low risk and easy to review as a whole; the time saved goes back into the schedule.
-- **Lesson:** A process serves a goal. Relax it deliberately for low-risk work, and keep it for code.
-
-### 2026-11-27 · The AI as a critic of the schedule
-
-- **Situation:** I asked for a large documentation restructure.
-- **AI:** Before starting, pointed out that the day's planned issues (#5–#11) had not started and that four working days were left for 20 issues.
-- **I decided:** Timebox the docs to one day and record planned versus actual in [Project management](project-management.md).
-- **Lesson:** Ask the AI to argue against your plan, not only to execute it.
-
-### 2026-11-26 · Rejecting a file edit to see the content first
-
-- **Situation:** We had agreed to write an ADR and redraw the architecture diagram.
-- **AI:** Started editing the old `DESIGN.md` straight away.
-- **I decided:** Rejected the edit and asked what the ADR would say. The AI showed the full draft in chat first; only then was it written.
-- **Lesson:** Rejecting a tool call is a normal review step. Read the content before it lands in a file.
 
 ### 2026-11-26 · Questioning the product premise
 
@@ -109,34 +102,6 @@ Newest first. Each entry: the situation, what the AI did, what I decided, and th
 - **AI:** Compared the cost of adding it now with adding it later (one migration).
 - **I decided:** No column now, and the decision recorded as [ADR 0002](decisions/0002-koeln-only-data-model.md) with the migration it would take later.
 - **Lesson:** AI-written specs carry assumptions from earlier conversations. Question every field you cannot explain.
-
-### 2026-11-26 · The approval dialog covered the answer
-
-- **Situation:** In plan mode I left comments on the plan.
-- **AI:** Answered them and opened the approval dialog in the same turn. The dialog covered the answer, and I approved a plan I had not read.
-- **I decided:** The AI never opens the approval dialog until I say "ready". The rule is saved in its memory.
-- **Lesson:** Do not let the tool's flow set the pace of your decisions.
-
-### 2026-11-26 · Where the plan lives
-
-- **Situation:** I asked how many slices the pull request for #2 had. The answer existed only in the chat.
-- **AI:** Had kept the plan in the conversation.
-- **I decided:** Every issue gets its slice plan as a checklist comment, ticked off with commit hashes.
-- **Lesson:** Put the AI's plan where the work is tracked, not in a chat that disappears.
-
-### 2026-11-26 · Rejecting a draft for its names
-
-- **Situation:** The first config module for the API (#2).
-- **AI:** Wrote it with short names common in the ecosystem: `z` for zod, `env`, `app`.
-- **I decided:** Rejected the draft. Full words everywhere (`import * as zod from "zod"`, `environment`, `fastifyApp`), saved as a rule in the AI's memory so I say it once.
-- **Lesson:** An assistant follows the ecosystem's habits by default. Readability rules are yours to set, and they only stick if they are written down.
-
-### 2026-11-25 · Conventions are mine
-
-- **Situation:** The first branch (#1).
-- **AI:** Named it `feat/1-monorepo-skeleton`.
-- **I decided:** `feature/<issue>-<slug>` for features, `docs/<slug>` for doc-only changes, saved in memory.
-- **Lesson:** Small conventions are cheap to set on day one and expensive to clean up later.
 
 ## What I check in AI output
 

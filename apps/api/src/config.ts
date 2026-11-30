@@ -6,6 +6,7 @@ const configSchema = zod.object({
   LOG_LEVEL: zod
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
+  DATABASE_URL: zod.url({ protocol: /^postgres(ql)?$/ }),
 });
 
 export type Config = zod.infer<typeof configSchema>;

@@ -41,7 +41,7 @@ flowchart TB
     shared["shared/<br/>config · db pool · LLM and embedding clients"]
   end
 
-  db[("Postgres + pgvector<br/>reports · service_page_chunks · import_runs")]
+  db[("Postgres + pgvector<br/>reports · service_page_chunks · reports_import_runs")]
   koeln["Köln Open311 API"]
   pages["City service pages"]
   llm["LLM and embedding APIs"]
@@ -105,7 +105,7 @@ If the import has not run for a while, steps 2–6 still work on the last snapsh
 
 ## Data model
 
-`reports` and `import_runs` are created in issue #3; `service_page_chunks` in #9, once the embedding model and its vector dimension are chosen in #8. Köln only, so no `city` column ([ADR 0002](decisions/0002-koeln-only-data-model.md)). Field names from Köln are in [03 Data flow](03-data-flow.md#köln-data-structure).
+`reports` and `reports_import_runs` are created in issue #3; `service_page_chunks` in #9, once the embedding model and its vector dimension are chosen in #8. Köln only, so no `city` column ([ADR 0002](decisions/0002-koeln-only-data-model.md)). Field names from Köln are in [03 Data flow](03-data-flow.md#köln-data-structure).
 
 **`reports`**: one row per Köln report, written by the import script.
 
@@ -118,14 +118,15 @@ If the import has not run for a while, steps 2–6 still work on the last snapsh
 | `address`, `district` | `text`, null | District parsed from Köln's `address_string` |
 | `lat`, `lon` | `double precision`, null | Map and duplicate detection later |
 | `status` | `text` | `open` or `closed`, as Köln publishes it |
-| `requested_at`, `updated_at` | `timestamptz` | Open311 timestamps |
+| `requested_at` | `timestamptz` | Open311 timestamp of the report |
+| `updated_at` | `timestamptz`, null | Open311 timestamp of the last change; optional in the Open311 spec |
 | `media_url` | `text`, null | Link to the photo, if any |
 | `raw` | `jsonb` | The whole original record |
 | `source`, `licence`, `fetched_at` | `text`, `text`, `timestamptz` | Provenance on every row |
 
 **`service_page_chunks`**: one row per chunk of a listed service page, written by the indexing script. `id`, `url`, `chunk_index`, `categories text[]`, `text`, `embedding vector(n)`, `source`, `licence`, `fetched_at`; unique on `(url, chunk_index)`. The dimension `n` depends on the embedding model, which is chosen in #8. No vector index yet; one is added in #11 when there is data to measure.
 
-**`import_runs`**: one row per import run. `id`, `started_at`, `finished_at`, `window_start`, `window_end`, `status` (`running`, `succeeded`, `failed`), `reports_fetched`, `reports_upserted`, `error`. The `finished_at` of the last successful run is the "data as of" time.
+**`reports_import_runs`**: one row per import run. `id`, `started_at`, `finished_at`, `window_start`, `window_end`, `status` (`running`, `succeeded`, `failed`), `reports_fetched`, `reports_upserted`, `error`. The `finished_at` of the last successful run is the "data as of" time.
 
 ## Repository layout
 
