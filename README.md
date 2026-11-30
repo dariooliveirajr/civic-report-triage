@@ -16,6 +16,26 @@ It is a portfolio project: I build it to practise the skills from my professiona
 - [Project management](docs/project-management.md): releases, schedule, time budget
 - [Service pages](service-pages/README.md): the public city pages the reply drafts are based on
 
+## Run it locally
+
+Needs Node 24 and Docker.
+
+```sh
+cp .env.example .env
+npm install
+docker compose up -d db       # Postgres 16 with pgvector
+npm run db:migrate            # creates the tables and the vector extension
+docker compose up -d api      # API on http://localhost:3000, reloads on save
+curl localhost:3000/health    # {"status":"ok","db":"up"}
+```
+
+Checks:
+
+```sh
+npm run lint && npm run typecheck && npm test   # unit tests, no database needed
+npm run test:integration                        # against the Compose database
+```
+
 ## The idea
 
 ### Goal of the project
