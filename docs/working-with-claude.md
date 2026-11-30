@@ -31,7 +31,7 @@ Parts I mark "mine" I write myself; the AI only gives hints and reviews.
 
 ## Friction log
 
-Newest first. Each entry: the situation, what the AI did, what I decided, and the lesson.
+Only moments that changed the design, scope or architecture; small coding moments are left out. Newest first. Each entry: the situation, what the AI did, what I decided, and the lesson.
 
 ### 2026-11-30 · The README step found after the pull request was open
 
@@ -53,20 +53,6 @@ Newest first. Each entry: the situation, what the AI did, what I decided, and th
 - **AI:** Said the extension finds every test file. My screenshot showed the integration test was missing. The AI then ran Vitest from the command line, saw that it did find the file, and called its explanation (a stale scan from when the file did not compile) a guess.
 - **I decided:** Trust what the tool shows over what the AI expects, and check with a refresh before changing any config.
 - **Lesson:** An AI's description of a tool is a hypothesis. A screenshot or a command's output settles it.
-
-### 2026-11-30 · Explaining back: what really guarantees the row
-
-- **Situation:** Issue #3, the integration test that checks both tables and the `vector` extension in one query.
-- **AI:** Asked why the new query can never return zero rows.
-- **I decided:** I answered "because `to_regclass` always returns one row". The AI corrected it: the outer `SELECT` without `FROM` gives exactly one row, and a subquery that finds nothing only puts `NULL` in its column.
-- **Lesson:** An answer that is almost right is the most useful kind to explain back. It shows exactly which part of the model is missing.
-
-### 2026-11-30 · A TODO that taught slightly the wrong thing
-
-- **Situation:** Issue #3. The AI left me a TODO: rewrite the check as one query, "one scalar subquery per check".
-- **AI:** Its own wording made me wrap all three checks in `(SELECT …)`. In review it pointed out that only the `pg_extension` lookup needs it; `to_regclass(...)` is already a single value.
-- **I decided:** Remove the two unneeded wrappers, compare the whole row with one `toEqual`, and type the row so a wrong column name fails in the editor.
-- **Lesson:** Instructions from an AI are a simplification too. Ask why each part is needed before copying it everywhere.
 
 ### 2026-11-27 · A rollback that "succeeded" and left the table behind
 
@@ -116,13 +102,6 @@ Newest first. Each entry: the situation, what the AI did, what I decided, and th
 - **AI:** Named two specific LLM and embedding providers as if they were chosen. It had taken them from placeholder keys in `.env.example`.
 - **I decided:** The provider is not chosen yet. The docs say "LLM API" and "embedding API" until the client issue (#8) decides.
 - **Lesson:** An AI fills gaps with plausible defaults from whatever it finds in the repo. Check what was decided and what was only assumed.
-
-### 2026-11-27 · Fixing a wrong fact at its source
-
-- **Situation:** The AI kept describing my experience with a number of years that only counted my last job.
-- **AI:** Had compressed my profile into one short fact in its memory and repeated it, including in a draft of these docs.
-- **I decided:** Correct it where the AI reads it, not just in the reply: its project memory and the profile document other sessions use. Public docs now say "my professional work", without a number.
-- **Lesson:** When an AI repeats a mistake, fix the source it learned it from, or it comes back in the next session.
 
 ### 2026-11-27 · Breaking my own rule, on purpose
 
