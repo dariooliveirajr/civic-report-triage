@@ -7,7 +7,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --exclude '**/*.int.test.ts'",
     "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
-    "test:integration": "vitest run int.test"
+    "test:integration": "vitest run int.test --no-file-parallelism",
+    "import-reports": "tsx --env-file-if-exists=../../.env src/scripts/import-reports.ts"
   },
   "dependencies": {
     "fastify": "^5.12.8",

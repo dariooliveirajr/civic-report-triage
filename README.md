@@ -31,6 +31,12 @@ docker compose up -d api      # API on http://localhost:3000, reloads on save
 curl localhost:3000/health    # {"status":"ok","db":"up"}
 ```
 
+Import real Köln reports (whole UTC days, both included; raw responses go to `data/snapshots/`):
+
+```sh
+npm run import-reports -- --from 2026-10-26 --to 2026-11-25   # about 2,100 reports, 1 minute
+```
+
 Checks:
 
 ```sh

@@ -21,7 +21,8 @@
     "db:migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up --migrations-dir db/migrations --check-order",
     "db:migration:create": "node db/create-migration.mjs",
     "db:migrate:down": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js down --migrations-dir db/migrations",
-    "test:integration": "npm run test:integration --workspaces --if-present"
+    "test:integration": "npm run test:integration --workspaces --if-present",
+    "import-reports": "npm run import-reports --workspace apps/api --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
