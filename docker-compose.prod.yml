@@ -75,6 +75,28 @@ services:
       api:
         condition: service_healthy
 
+  # HTTPS for a domain (infra/README.md, step 8). Off unless COMPOSE_PROFILES=https;
+  # then set WEB_PORT=127.0.0.1:8080 so only Caddy is public.
+  caddy:
+    image: caddy:2.10-alpine
+    profiles: [https]
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
 volumes:
   pgdata:
   appdata:
+  caddy_data:
+  caddy_config:

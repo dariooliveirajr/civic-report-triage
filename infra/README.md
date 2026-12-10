@@ -1,0 +1,182 @@
+[README](../README.md) › Infrastructure
+
+# Infrastructure: one EC2 host
+
+v0.1 runs on one small EC2 instance with Docker Compose: the same
+[`docker-compose.prod.yml`](../docker-compose.prod.yml) stack that CI starts and tests.
+
+| Part | Choice | Why |
+|---|---|---|
+| Instance | `t3.small` (2 vCPU, 2 GB), Amazon Linux 2023, x86_64 | CI builds x86_64 images; 2 GB fits Postgres, the API and nginx |
+| Access | AWS Systems Manager (SSM), no SSH | No port 22, no key pair to lose |
+| Network | Security group with inbound 80 and 443 only, Elastic IP | The address stays the same across restarts |
+| Postgres data | A separate 10 GB EBS volume, kept when the instance is deleted | Data outlives the instance |
+| Secrets | SSM Parameter Store, `SecureString` under `/civic-report-triage/` | Never in the repo, the image or the workflow |
+| HTTPS | Caddy container if you have a domain, plain HTTP otherwise | Let's Encrypt with no manual renewal |
+| Images | `ghcr.io/dariooliveirajr/civic-report-triage-{api,web}`, pushed by CI from `main` | One build, tested before it ships |
+
+Rough cost in `eu-central-1`: about €25 a month (instance €17, Elastic IP €3.50, 30 GB of gp3 storage €3).
+Model API calls are billed separately by Anthropic and Voyage AI.
+
+Every step below is an AWS CLI command, so the setup can be repeated from scratch.
+The commands use `bash` variables; run them in one terminal session.
+
+## 0. Before you start
+
+- An AWS account and the [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), signed in with an administrator profile (`aws configure sso` or `aws configure`).
+- The container images are public. After the first push to `main`, open each package's settings on GitHub
+  (Your profile › Packages › `civic-report-triage-api` and `civic-report-triage-web`) and set the visibility to **Public**.
+  Otherwise the host cannot pull them without a token.
+
+```bash
+export AWS_REGION=eu-central-1
+app=civic-report-triage
+account_id=$(aws sts get-caller-identity --query Account --output text)
+```
+
+## 1. Secrets in Parameter Store
+
+The database password is generated here and never leaves AWS. The model keys are optional:
+without them the app lists reports and the draft button reports that drafting is not configured.
+
+```bash
+aws ssm put-parameter --name /$app/POSTGRES_PASSWORD --type SecureString \
+  --value "$(openssl rand -hex 24)"
+
+# Type the key when asked; it is not echoed or saved in the shell history.
+read -rsp "Anthropic API key: " key && echo && \
+  aws ssm put-parameter --name /$app/LLM_API_KEY --type SecureString --value "$key"; unset key
+read -rsp "Voyage AI API key: " key && echo && \
+  aws ssm put-parameter --name /$app/EMBEDDING_API_KEY --type SecureString --value "$key"; unset key
+```
+
+To change a value later, run the same command with `--overwrite` and deploy again.
+
+## 2. Instance role
+
+The instance may talk to Systems Manager and read its own parameters, nothing else.
+
+```bash
+aws iam create-role --role-name $app-instance --assume-role-policy-document '{
+  "Version": "2012-10-17",
+  "Statement": [{ "Effect": "Allow", "Principal": { "Service": "ec2.amazonaws.com" }, "Action": "sts:AssumeRole" }]
+}'
+aws iam attach-role-policy --role-name $app-instance \
+  --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+aws iam put-role-policy --role-name $app-instance --policy-name read-parameters --policy-document "{
+  \"Version\": \"2012-10-17\",
+  \"Statement\": [{
+    \"Effect\": \"Allow\",
+    \"Action\": [\"ssm:GetParameter\", \"ssm:GetParameters\", \"ssm:GetParametersByPath\"],
+    \"Resource\": \"arn:aws:ssm:$AWS_REGION:$account_id:parameter/$app/*\"
+  }]
+}"
+aws iam create-instance-profile --instance-profile-name $app-instance
+aws iam add-role-to-instance-profile --instance-profile-name $app-instance --role-name $app-instance
+```
+
+## 3. Security group
+
+Inbound HTTP and HTTPS only. There is no SSH rule: shell access goes through SSM (step 7).
+
+```bash
+vpc_id=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text)
+security_group_id=$(aws ec2 create-security-group --group-name $app-web \
+  --description "HTTP and HTTPS for $app" --vpc-id "$vpc_id" --query GroupId --output text)
+for port in 80 443; do
+  aws ec2 authorize-security-group-ingress --group-id "$security_group_id" \
+    --ip-permissions "IpProtocol=tcp,FromPort=$port,ToPort=$port,IpRanges=[{CidrIp=0.0.0.0/0}],Ipv6Ranges=[{CidrIpv6=::/0}]"
+done
+```
+
+## 4. Instance image
+
+The latest Amazon Linux 2023 image; the SSM agent comes with it.
+
+```bash
+image_id=$(aws ssm get-parameter \
+  --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+  --query Parameter.Value --output text)
+```
+
+## 5. Launch the instance
+
+[`ec2-user-data.sh`](ec2-user-data.sh) runs on first boot. It installs Docker and a pinned, checksum-verified
+Compose plugin, then formats and mounts the data volume (`/dev/sdf`) at
+`/srv/civic-report-triage/data-volume`. The data volume is **kept** when the instance is deleted.
+IMDSv2 is required.
+
+```bash
+instance_id=$(aws ec2 run-instances \
+  --image-id "$image_id" --instance-type t3.small \
+  --iam-instance-profile Name=$app-instance \
+  --security-group-ids "$security_group_id" \
+  --metadata-options HttpTokens=required,HttpEndpoint=enabled \
+  --block-device-mappings '[
+    {"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":20,"VolumeType":"gp3","Encrypted":true}},
+    {"DeviceName":"/dev/sdf","Ebs":{"VolumeSize":10,"VolumeType":"gp3","Encrypted":true,"DeleteOnTermination":false}}
+  ]' \
+  --user-data file://infra/ec2-user-data.sh \
+  --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$app}]" \
+                       "ResourceType=volume,Tags=[{Key=Name,Value=$app}]" \
+  --query 'Instances[0].InstanceId' --output text)
+aws ec2 wait instance-running --instance-ids "$instance_id"
+```
+
+## 6. Elastic IP
+
+```bash
+allocation_id=$(aws ec2 allocate-address --domain vpc \
+  --tag-specifications "ResourceType=elastic-ip,Tags=[{Key=Name,Value=$app}]" \
+  --query AllocationId --output text)
+aws ec2 associate-address --instance-id "$instance_id" --allocation-id "$allocation_id"
+public_ip=$(aws ec2 describe-addresses --allocation-ids "$allocation_id" --query 'Addresses[0].PublicIp' --output text)
+echo "Public address: http://$public_ip"
+```
+
+## 7. Check the host
+
+Wait until the instance reports to Systems Manager (one or two minutes), then open a shell on it.
+`aws ssm start-session` needs the
+[Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html).
+
+```bash
+aws ssm describe-instance-information --filters Key=InstanceIds,Values="$instance_id" \
+  --query 'InstanceInformationList[0].PingStatus' --output text   # Online
+aws ssm start-session --target "$instance_id"
+# On the host:
+sudo cloud-init status --wait && docker compose version && findmnt /srv/civic-report-triage/data-volume
+```
+
+## 8. HTTPS (optional, needs a domain)
+
+Point an `A` record for your domain at the Elastic IP, then store the domain.
+The next deploy starts Caddy (Compose profile `https`), which gets a Let's Encrypt certificate.
+nginx is then reachable only from the host itself.
+
+```bash
+aws ssm put-parameter --name /$app/DOMAIN --type String --value triage.example.org
+```
+
+Without a `DOMAIN` parameter, v0.1 serves plain HTTP on port 80.
+
+## 9. Deploy
+
+Deploys are run by GitHub Actions ([`deploy.yml`](../.github/workflows/deploy.yml), issue #19). See
+[Deploying](#deploying) below once that workflow exists.
+
+## Tear down
+
+The data volume and the parameters are kept on purpose. Delete them separately when you are sure.
+
+```bash
+aws ec2 terminate-instances --instance-ids "$instance_id"
+aws ec2 wait instance-terminated --instance-ids "$instance_id"
+aws ec2 release-address --allocation-id "$allocation_id"
+aws ec2 delete-security-group --group-id "$security_group_id"
+# Only when the data is no longer needed:
+# aws ec2 delete-volume --volume-id <the kept data volume, tag Name=civic-report-triage>
+# aws ssm delete-parameters --names /$app/POSTGRES_PASSWORD /$app/LLM_API_KEY /$app/EMBEDDING_API_KEY /$app/DOMAIN
+```
+
+[README](../README.md)
