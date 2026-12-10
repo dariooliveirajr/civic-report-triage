@@ -17,6 +17,14 @@ export type ImportRunOutcome = {
   error: string | null;
 };
 
+/** When the last successful import finished: the "data as of" time. Null before the first import. */
+export async function lastSuccessfulImportAt(databasePool: pg.Pool): Promise<Date | null> {
+  const result = await databasePool.query<{ finished_at: Date | null }>(
+    `SELECT max(finished_at) AS finished_at FROM reports_import_runs WHERE status = 'succeeded'`,
+  );
+  return result.rows[0]?.finished_at ?? null;
+}
+
 export async function finishImportRun(
   databasePool: pg.Pool,
   importRunId: string,
