@@ -26,7 +26,8 @@
     "llm:smoke": "npm run llm:smoke --workspace apps/api",
     "index-service-pages": "npm run index-service-pages --workspace apps/api",
     "eval:injection": "npm run eval:injection --workspace apps/api",
-    "db:test:prepare": "node --env-file-if-exists=.env db/prepare-test-database.mjs"
+    "db:test:prepare": "node --env-file-if-exists=.env db/prepare-test-database.mjs",
+    "eval:retrieval": "npm run db:test:prepare && npm run eval:retrieval --workspace apps/api --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

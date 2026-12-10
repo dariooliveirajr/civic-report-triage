@@ -91,4 +91,4 @@ Planning is part of [working with Claude](working-with-claude.md): the AI drafte
 
 ---
 
-[← Working with Claude](working-with-claude.md) · [Docs index](README.md)
+[← Working with Claude](working-with-claude.md) · [Docs index](README.md) · [Evaluation →](EVAL.md)
