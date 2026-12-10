@@ -49,12 +49,12 @@ flowchart LR
 | Constraint | Seen | How the app handles it |
 | --- | --- | --- |
 | Köln times out on large date ranges and sometimes returns a proxy error | Known before the project started (Nov 2026) | Windows of one day to one week, timeout, retry with backoff |
-| Results are capped per response | Köln returned exactly 100 records for 1–2 Oct 2026; San Francisco exactly 50 for one day. A round number means there are probably more. | Page through results until a short page comes back (verified in #5) |
+| Results are capped per response | Köln returned exactly 100 records for 1–2 Oct 2026; San Francisco exactly 50 for one day. A round number means there are probably more. | One-day windows; a window that comes back full is halved, because Köln's paging skips records ([ADR 0006](decisions/0006-halve-full-windows.md)) |
 | Reports appear only after the city publishes them | A window for 20 Nov 2026 returned 0 records on 26 Nov | Re-import recent windows; upsert makes repeats safe |
 | Field contents are city-specific (categories, address format) | See [other cities](#other-cities) | The Köln adapter maps them to the app's report schema |
 | City pages change or disappear | Expected | A page that cannot be fetched keeps its last stored chunks; every chunk stores its fetch time |
 
-The 20 Nov result can also mean the date format with a time part is not accepted; #5 checks both.
+The date format with a time part (`2026-11-02T00:00:00Z`) is accepted (checked in #5).
 
 ## Köln data structure
 

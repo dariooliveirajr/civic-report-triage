@@ -31,4 +31,4 @@ A table is shared by two domains. It then gets a name of its own instead of eith
 
 ---
 
-[← ADR 0004](0004-sql-migrations-no-orm.md) · [Decisions index](README.md)
+[← ADR 0004](0004-sql-migrations-no-orm.md) · [Decisions index](README.md) · [ADR 0006 →](0006-halve-full-windows.md)

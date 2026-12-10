@@ -11,6 +11,7 @@ An ADR records one decision: the situation, the options, what was chosen and why
 | [0003](0003-code-structure.md) | Strategic DDD with domain folders, interfaces only at external boundaries | Accepted | 2026-11-27 |
 | [0004](0004-sql-migrations-no-orm.md) | Plain SQL migrations, no ORM in v0.1 | Accepted | 2026-11-27 |
 | [0005](0005-domain-prefixed-table-names.md) | Table names start with their domain: `reports_import_runs` | Accepted | 2026-11-27 |
+| [0006](0006-halve-full-windows.md) | Halve a full time window instead of paging through Köln | Accepted | 2026-12-10 |
 
 Each ADR uses the same sections: Context, Options, Decision, Consequences, Revisit when.
 

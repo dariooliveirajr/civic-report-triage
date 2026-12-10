@@ -1,6 +1,6 @@
 import { buildApp } from "./app.js";
-import { loadConfig, type Config } from "./config.js";
-import { createDatabasePool } from "./db.js";
+import { loadConfig, type Config } from "./shared/config.js";
+import { createDatabasePool } from "./shared/database.js";
 
 let config: Config;
 try {
