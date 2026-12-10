@@ -53,6 +53,13 @@ npm run lint && npm run typecheck && npm test   # unit tests, no database needed
 npm run test:integration                        # creates and migrates triage_test, then runs against it
 ```
 
+Production images (the same ones CI builds, smoke-tests and pushes to GHCR from `main`):
+
+```sh
+POSTGRES_PASSWORD=$(openssl rand -hex 24) WEB_PORT=8080 \
+  docker compose -f docker-compose.prod.yml up -d --build --wait   # http://localhost:8080
+```
+
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same checks on every pull request and push to `main`, plus the migrations up, down and up again against a pgvector service container.
 
 ## The idea

@@ -1,0 +1,80 @@
+# Production stack (one host). Needs a .env next to it with POSTGRES_PASSWORD
+# and, for drafting, LLM_API_KEY and EMBEDDING_API_KEY. See infra/README.md.
+#   docker compose -f docker-compose.prod.yml up -d --wait
+# Own project name: never shares containers or volumes with the dev stack.
+name: civic-report-triage-prod
+
+x-api-image: &api-image
+  image: ${IMAGE_REGISTRY:-ghcr.io/dariooliveirajr}/civic-report-triage-api:${IMAGE_TAG:-latest}
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg16-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: triage
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: triage
+    # No published port: only the other containers reach Postgres.
+    volumes:
+      - ${POSTGRES_DATA:-pgdata}:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U triage -d triage"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  # Runs the migrations once, then exits; the API starts only if they succeed.
+  migrate:
+    <<: *api-image
+    command:
+      - node
+      - node_modules/node-pg-migrate/bin/node-pg-migrate.js
+      - up
+      - --migrations-dir
+      - db/migrations
+      - --check-order
+    environment: &database-environment
+      DATABASE_URL: postgres://triage:${POSTGRES_PASSWORD}@db:5432/triage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api-image
+    restart: unless-stopped
+    environment:
+      <<: *database-environment
+      HOST: 0.0.0.0
+      PORT: 3000
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+    volumes:
+      # Snapshots and page caches written by the import and indexing scripts.
+      - appdata:/app/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: ${IMAGE_REGISTRY:-ghcr.io/dariooliveirajr}/civic-report-triage-web:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  appdata:

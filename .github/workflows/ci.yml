@@ -61,3 +61,55 @@ jobs:
       - run: npm run db:migrate
 
       - run: npm run test:integration
+
+  containers:
+    name: Build images, smoke test, push
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: check
+    permissions:
+      contents: read
+      # Push to ghcr.io, on main only (see the last step).
+      packages: write
+
+    env:
+      IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
+      IMAGE_TAG: sha-${{ github.sha }}
+      WEB_PORT: "8080"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Compose reads the whole file on every command, so every step needs it.
+      - name: Throwaway database password for this run
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+
+      - name: Build the images
+        run: docker compose -f docker-compose.prod.yml build
+
+      - name: Start the production stack
+        run: docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 120
+
+      - name: Smoke test through nginx
+        run: |
+          curl --fail --silent --show-error http://localhost:8080/api/health
+          curl --fail --silent --show-error http://localhost:8080/ | grep -q '<div id="root">'
+          curl --fail --silent --show-error http://localhost:8080/api/meta > /dev/null
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml logs --no-color
+
+      - name: Push to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for image in api web; do
+            name="$IMAGE_REGISTRY/civic-report-triage-$image"
+            docker push "$name:$IMAGE_TAG"
+            docker tag "$name:$IMAGE_TAG" "$name:latest"
+            docker push "$name:latest"
+          done
