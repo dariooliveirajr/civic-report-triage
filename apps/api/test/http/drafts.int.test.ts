@@ -5,16 +5,12 @@ import { buildApp } from "../../src/app.js";
 import type { Report } from "../../src/reports/report.js";
 import { upsertReports } from "../../src/reports/repository.js";
 import { replacePageChunks } from "../../src/service-pages/repository.js";
-import { loadConfig } from "../../src/shared/config.js";
+import { testConfig } from "../test-database.js";
 import { createDatabasePool } from "../../src/shared/database.js";
 import type { LlmAnswer } from "../../src/shared/llm-client.js";
 import { createFakeEmbeddingClient, createFakeLlmClient, fakeEmbed } from "../fakes.js";
 
-const config = loadConfig({
-  ...process.env,
-  LOG_LEVEL: "silent",
-  DATABASE_URL: process.env.DATABASE_URL ?? "postgres://triage:triage@localhost:5432/triage",
-});
+const config = testConfig;
 
 const baseReport: Report = {
   serviceRequestId: "1-2026",

@@ -21,11 +21,12 @@
     "db:migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up --migrations-dir db/migrations --check-order",
     "db:migration:create": "node db/create-migration.mjs",
     "db:migrate:down": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js down --migrations-dir db/migrations",
-    "test:integration": "npm run test:integration --workspaces --if-present",
+    "test:integration": "npm run db:test:prepare && npm run test:integration --workspaces --if-present",
     "import-reports": "npm run import-reports --workspace apps/api --",
     "llm:smoke": "npm run llm:smoke --workspace apps/api",
     "index-service-pages": "npm run index-service-pages --workspace apps/api",
-    "eval:injection": "npm run eval:injection --workspace apps/api"
+    "eval:injection": "npm run eval:injection --workspace apps/api",
+    "db:test:prepare": "node --env-file-if-exists=.env db/prepare-test-database.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

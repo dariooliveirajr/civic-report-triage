@@ -4,15 +4,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import type pg from "pg";
 import { buildApp } from "../src/app.js";
-import { loadConfig } from "../src/shared/config.js";
+import { testConfig } from "./test-database.js";
 import { createDatabasePool } from "../src/shared/database.js";
 
 // CI sets DATABASE_URL; locally the Compose database is the fallback.
-const config = loadConfig({
-  ...process.env,
-  LOG_LEVEL: "silent",
-  DATABASE_URL: process.env.DATABASE_URL ?? "postgres://triage:triage@localhost:5432/triage",
-});
+const config = testConfig;
 
 describe("Compose database", () => {
   let databasePool: pg.Pool;
