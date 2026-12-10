@@ -13,6 +13,7 @@ Start with the [project README](../README.md#the-idea): the goal, the options co
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs): what was decided, against which options, and when to revisit |
 | [Working with Claude](working-with-claude.md) | How the project is built with an AI assistant, and where I overruled it |
 | [Project management](project-management.md) | Goal date, releases, schedule, time budget and how scope is cut |
+| [Evaluation](EVAL.md) | Retrieval test set (hit@3, MRR) and the prompt-injection check |
 
 Files 03 and 04 follow the [C4 model](https://c4model.com/): 03 is the system context (the app as one box with the systems around it), 04 the container and component view (what is inside the box).
 
