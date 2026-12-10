@@ -6,6 +6,35 @@ A triage assistant for citizen reports to the city of Köln, built on real data.
 
 It is a portfolio project: I build it to practise the skills from my professional work end to end and to learn RAG and AI-assisted development. v0.1 is due on 2 Dec 2026.
 
+## 60-second tour
+
+![The report list with one report open, next to the draft panel](docs/screenshot.png)
+
+- **What it is:** a list of real Köln reports; opening one drafts a reply from the city's service pages, with the
+  cited passages shown next to the draft. A suggestion for a clerk, never sent.
+- **Live:** the URL follows the first deploy ([`infra/README.md`](infra/README.md)).
+- **Run it locally** (Node 24, Docker), then open http://localhost:5173:
+
+  ```sh
+  cp .env.example .env && npm install
+  docker compose up -d && npm run db:migrate
+  npm run import-reports -- --from 2026-11-26 --to 2026-12-09
+  ```
+
+  Drafts also need `LLM_API_KEY` and `EMBEDDING_API_KEY` in `.env` and `npm run index-service-pages`.
+- **Where to look:**
+
+  | To see | Open |
+  | --- | --- |
+  | Import from an unreliable API: day windows, halving, retries | [`reports/open311/client.ts`](apps/api/src/reports/open311/client.ts), [ADR 0006](docs/decisions/0006-halve-full-windows.md) |
+  | Retrieval and drafting with citations | [`service-pages/retrieve.ts`](apps/api/src/service-pages/retrieve.ts), [`drafting/draft.ts`](apps/api/src/drafting/draft.ts) |
+  | Prompt-injection defence and the output check | [`drafting/prompt.ts`](apps/api/src/drafting/prompt.ts), [`drafting/guard.ts`](apps/api/src/drafting/guard.ts) |
+  | The UI: draft beside its sources | [`DraftPanel.tsx`](apps/web/src/components/DraftPanel.tsx) |
+  | How it is tested and measured | [Evaluation](docs/EVAL.md), [CI](.github/workflows/ci.yml) |
+  | Containers and deploy | [`docker-compose.prod.yml`](docker-compose.prod.yml), [`infra/`](infra/README.md), [deploy workflow](.github/workflows/deploy.yml) |
+  | Decisions and how AI was used | [ADRs](docs/decisions/README.md), [Working with Claude](docs/working-with-claude.md) |
+  | A 3-minute walk-through | [Demo script](docs/DEMO.md) |
+
 ## Documentation
 
 - [Documentation index](docs/README.md): reading order and glossary
@@ -16,6 +45,8 @@ It is a portfolio project: I build it to practise the skills from my professiona
 - [Decisions](docs/decisions/README.md): architecture decision records
 - [Working with Claude](docs/working-with-claude.md): how the project is built with AI, and where I overruled it
 - [Project management](docs/project-management.md): releases, schedule, time budget
+- [Evaluation](docs/EVAL.md): retrieval test set and the prompt-injection check
+- [Demo script](docs/DEMO.md): a 3-minute walk-through
 - [Service pages](service-pages/README.md): the public city pages the reply drafts are based on
 
 ## Run it locally

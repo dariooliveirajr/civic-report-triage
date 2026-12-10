@@ -52,4 +52,4 @@ Not recorded yet: the recording needs a Voyage key, which this machine does not 
 
 ---
 
-[← Project management](project-management.md) · [Docs index](README.md)
+[← Project management](project-management.md) · [Docs index](README.md) · [Demo →](DEMO.md)

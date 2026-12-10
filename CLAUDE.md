@@ -34,4 +34,11 @@ Plain LLM SDK first, no LangChain unless a release needs it.
 - Small commits, one topic each. Keep the app deployable at all times.
 
 ## Commands
-<fill in: dev, test, lint, import-reports, index-service-pages>
+- Setup: `cp .env.example .env && npm install`
+- Dev: `docker compose up -d` (db, api on :3000, web on :5173), then `npm run db:migrate`
+- Test: `npm test` (unit, no database); `npm run test:integration` (uses triage_test)
+- Lint: `npm run lint && npm run format:check && npm run typecheck`
+- Import reports: `npm run import-reports -- --from YYYY-MM-DD --to YYYY-MM-DD` (UTC days, inclusive)
+- Index service pages: `npm run index-service-pages` (needs EMBEDDING_API_KEY)
+- Evals: `npm run eval:retrieval`, `npm run eval:injection` (need model keys)
+- Production stack: `docker compose -f docker-compose.prod.yml up -d --build --wait`
