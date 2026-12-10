@@ -52,6 +52,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
+      - run: npm run build --workspace apps/web
       - run: npm test
 
       # Up, then down and up again: every migration's down part works too.
