@@ -4,8 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import type pg from "pg";
 import { buildApp } from "../src/app.js";
-import { loadConfig } from "../src/config.js";
-import { createDatabasePool } from "../src/db.js";
+import { loadConfig } from "../src/shared/config.js";
+import { createDatabasePool } from "../src/shared/database.js";
 
 // CI sets DATABASE_URL; locally the Compose database is the fallback.
 const config = loadConfig({

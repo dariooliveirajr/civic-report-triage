@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import type pg from "pg";
-import { isDatabaseReachable } from "../db.js";
+import { isDatabaseReachable } from "../shared/database.js";
 
 type HealthRoutesOptions = { databasePool: pg.Pool };
 

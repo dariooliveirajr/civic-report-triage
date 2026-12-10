@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadConfig } from "../src/config.js";
+import { loadConfig } from "../src/shared/config.js";
 
 const databaseUrl = "postgres://triage:triage@localhost:5432/triage";
 

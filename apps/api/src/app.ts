@@ -1,7 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import type pg from "pg";
-import type { Config } from "./config.js";
-import { healthRoutes } from "./routes/health.js";
+import type { Config } from "./shared/config.js";
+import { healthRoutes } from "./http/health.js";
 
 /**
  * Builds the Fastify app without starting it. server.ts calls listen();

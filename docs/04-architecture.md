@@ -90,7 +90,7 @@ Two rules are visible in the diagram:
 | Indexing script | `apps/api/src/scripts/index-service-pages.ts` | `npm run index-service-pages`; a page that cannot be fetched keeps its last chunks | v0.1 |
 | Postgres + pgvector | `db/migrations/`, `docker-compose.yml` | Reports, chunks with embeddings, import runs | v0.1 |
 
-The folders inside `apps/api/src` are the target structure from [ADR 0003](decisions/0003-code-structure.md). Today only `app.ts`, `config.ts`, `server.ts` and `routes/health.ts` exist; they move into place when the first domain code lands.
+The folders inside `apps/api/src` follow [ADR 0003](decisions/0003-code-structure.md). `app.ts` and `server.ts` sit at the top; config and the database pool are in `shared/`, routes in `http/`.
 
 ## What happens when a report is opened
 
