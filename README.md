@@ -60,6 +60,8 @@ POSTGRES_PASSWORD=$(openssl rand -hex 24) WEB_PORT=8080 \
   docker compose -f docker-compose.prod.yml up -d --build --wait   # http://localhost:8080
 ```
 
+Hosting on one EC2 instance, step by step: [`infra/README.md`](infra/README.md).
+
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same checks on every pull request and push to `main`, plus the migrations up, down and up again against a pgvector service container.
 
 ## The idea
