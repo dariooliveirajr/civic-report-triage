@@ -1,0 +1,64 @@
+name: Deploy
+
+# Deploys the images CI built for this commit to the EC2 host (infra/README.md).
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+# One deploy at a time; a second one waits instead of cancelling the first.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  # GitHub OIDC token for the AWS role: no long-lived AWS keys in the repository.
+  id-token: write
+
+jobs:
+  deploy:
+    name: Deploy to EC2
+    # A tag pushed before the AWS setup (infra/README.md) skips the deploy;
+    # a manual run always tries, and fails with a clear error.
+    if: github.event_name == 'workflow_dispatch' || vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that CI pushed images for this commit
+        run: |
+          for image in api web; do
+            name="ghcr.io/${{ github.repository_owner }}/civic-report-triage-$image:sha-$GITHUB_SHA"
+            if ! docker manifest inspect "$name" > /dev/null; then
+              echo "::error::$name not found. Deploy a commit of main after its CI run has finished."
+              exit 1
+            fi
+          done
+
+      - name: Check the AWS settings
+        if: vars.AWS_DEPLOY_ROLE_ARN == '' || vars.AWS_REGION == '' || vars.PUBLIC_URL == ''
+        run: |
+          echo "::error::Set the repository variables AWS_REGION, AWS_DEPLOY_ROLE_ARN and PUBLIC_URL (infra/README.md, step 9)."
+          exit 1
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Run infra/deploy.sh on the host
+        run: |
+          infra/run-on-host.sh "deploy ${GITHUB_SHA::7}" \
+            "curl -fsSL -o /tmp/deploy.sh https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/infra/deploy.sh" \
+            "bash /tmp/deploy.sh $GITHUB_SHA"
+
+      - name: Smoke test the public URL
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors "$PUBLIC_URL/api/health"
+          curl --fail --silent --show-error "$PUBLIC_URL/" | grep -q '<div id="root">'
+          echo "Live at $PUBLIC_URL"

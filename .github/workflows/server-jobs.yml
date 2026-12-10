@@ -1,0 +1,50 @@
+name: Server jobs
+
+# Data jobs on the EC2 host, started by hand: import Köln reports, index service pages.
+# They run in a one-off container of the deployed api image.
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which job to run
+        type: choice
+        options:
+          - import-last-30-days
+          - index-service-pages
+
+concurrency:
+  group: server-jobs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  run:
+    name: ${{ inputs.job }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Run on the host
+        env:
+          JOB: ${{ inputs.job }}
+        run: |
+          case "$JOB" in
+            import-last-30-days)
+              # 30 whole UTC days up to yesterday; the script works day by day.
+              script="import-reports.js --from $(date -u -d '30 days ago' +%F) --to $(date -u -d yesterday +%F)" ;;
+            index-service-pages)
+              script="index-service-pages.js" ;;
+            *) echo "Unknown job" >&2; exit 1 ;;
+          esac
+          infra/run-on-host.sh "$JOB" \
+            "cd /srv/civic-report-triage && docker compose -f docker-compose.prod.yml run --rm --no-deps api node apps/api/dist/scripts/$script"
