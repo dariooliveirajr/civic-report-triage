@@ -1,6 +1,7 @@
 import { buildApp } from "./app.js";
 import { loadConfig, type Config } from "./shared/config.js";
 import { createDatabasePool } from "./shared/database.js";
+import { createModelClients } from "./shared/model-clients.js";
 
 let config: Config;
 try {
@@ -12,7 +13,7 @@ try {
 }
 
 const databasePool = createDatabasePool(config);
-const fastifyApp = buildApp(config, databasePool);
+const fastifyApp = buildApp(config, databasePool, createModelClients(config));
 
 // An idle connection can fail (Postgres restarts). Without a listener the
 // pool's "error" event would crash the process; the next query reconnects.
