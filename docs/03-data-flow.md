@@ -14,7 +14,7 @@ flowchart LR
   sagsuns["Sag's uns<br/>(the city's reporting app,<br/>not part of this project)"]
   open311["Köln Open311 API<br/>sags-uns.stadt-koeln.de/georeport/v2"]
   pages["Köln service pages<br/>stadt-koeln.de, listed in sources.yaml"]
-  llm["LLM API<br/>drafts and embeddings<br/>(provider chosen in #8)"]
+  llm["Anthropic API (drafts)<br/>Voyage AI (embeddings)"]
   clerk["Triage clerk"]
 
   subgraph system["Civic report triage"]
@@ -41,8 +41,8 @@ flowchart LR
 | --- | --- | --- | --- |
 | Köln Open311 GeoReport v2 (`requests.json`) | Reports | Datenlizenz Deutschland – Zero – Version 2.0 | Import script only |
 | Köln service pages listed in [`service-pages/sources.yaml`](../service-pages/sources.yaml) | Knowledge base for drafts | Recorded per page with each chunk | Indexing script only |
-| LLM API | Reply drafts | Provider chosen in #8; paid per token | API server |
-| Embedding API | Embeddings for chunks and for the opened report | Provider chosen in #8; paid per token | Indexing script and API server |
+| Anthropic API (Claude Opus 5.5) | Reply drafts with citations | Paid per token; server-side fallback model on a refusal | API server |
+| Voyage AI (`voyage-3.5`, 1024 dimensions, multilingual) | Embeddings for chunks and for the opened report | Paid per token | Indexing script and API server |
 
 ## Known constraints of the upstream APIs
 
