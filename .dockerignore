@@ -1,0 +1,13 @@
+# Only what the images need goes into the build context.
+**/node_modules
+**/dist
+.git
+.github
+.env
+.env.*
+!.env.example
+data
+docs
+infra
+**/*.log
+**/coverage
