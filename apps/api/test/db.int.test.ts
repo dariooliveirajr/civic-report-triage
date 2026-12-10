@@ -39,11 +39,13 @@ describe("Compose database", () => {
     const databaseTablesAndVectorExtension = await databasePool.query<{
       reports: string | null;
       reports_import_runs: string | null;
+      service_page_chunks: string | null;
       vector_extension: string | null;
     }>(`
       SELECT
         to_regclass('public.reports') AS reports,
         to_regclass('public.reports_import_runs') AS reports_import_runs,
+        to_regclass('public.service_page_chunks') AS service_page_chunks,
         (SELECT extname FROM pg_extension WHERE extname = 'vector') AS vector_extension
     `);
 
@@ -51,6 +53,7 @@ describe("Compose database", () => {
     expect(migrationCheck).toEqual({
       reports: "reports",
       reports_import_runs: "reports_import_runs",
+      service_page_chunks: "service_page_chunks",
       vector_extension: "vector",
     });
   });
