@@ -1,8 +1,81 @@
-# Public pages the reply drafter may use.
-# url:         page to index
-# categories:  Open311 service names this page applies to (matched case-insensitively)
+# Public pages the reply drafter may use. Only pages listed here are indexed.
+# url:         page to index (https)
+# categories:  Köln service names (reports.service_name) this page answers
 # department:  responsible body named on the page
+# licence:     optional; default "© Stadt Köln; quoted with a link to the page"
+#
+# Categories with 1% or more of the reports from 26 Oct to 25 Nov 2026 (#10).
+# The Sag's uns category page describes every category, so it is listed for all.
 
-- url: https://www.stadt-koeln.de/service/onlinedienste/anregungen-beschwerden/index.html
-  categories: ["Wilder Müll", "Stadtsauberkeit", "Gully", "Straßenreinigung"]
-  department: "Stadt Köln, Anregungen und Beschwerden (overview)"
+- url: https://sags-uns.stadt-koeln.de/kategorien
+  categories:
+    - Wilder Müll
+    - Defekte Oberfläche
+    - Schrott-Kfz
+    - Schrottfahrräder
+    - Leuchtmittel defekt
+    - Leuchtmittel tagsüber in Betrieb
+    - Lichtmast defekt
+    - Straßenbaustellen
+    - Kölner Grün
+    - Gully verstopft
+    - Defekte Verkehrszeichen
+    - Kfz-Ampel defekt
+    - Fußgängerampel defekt
+    - Radfahrerampel defekt
+    - Altkleidercontainer-Standort vermüllt
+    - Altkleidercontainer voll
+    - Altkleidercontainer nicht von AWB
+    - Glascontainer voll
+    - Glascontainer-Standort vermüllt
+    - Graffiti
+    - Straßenmarkierung
+    - Spiel- und Bolzplätze
+    - Umlaufsperren / Drängelgitter
+    - Parkscheinautomat defekt
+    - Sexistische Werbung
+  department: "Stadt Köln, Sag's uns (all categories)"
+
+- url: https://www.stadt-koeln.de/artikel/06968/index.html
+  categories: [Wilder Müll, Altkleidercontainer-Standort vermüllt, Glascontainer-Standort vermüllt, Graffiti]
+  department: "Stadt Köln and Abfallwirtschaftsbetriebe Köln (AWB)"
+
+- url: https://www.stadt-koeln.de/politik-und-verwaltung/presse/mitteilungen/27438/index.html
+  categories: [Wilder Müll]
+  department: "Stadt Köln and Abfallwirtschaftsbetriebe Köln (AWB)"
+
+- url: https://www.stadt-koeln.de/artikel/04308/index.html
+  categories: [Defekte Oberfläche, Straßenbaustellen]
+  department: "Amt für Verkehrsmanagement, Schlagloch-Hotline"
+
+- url: https://www.stadt-koeln.de/politik-und-verwaltung/presseservice/sags-uns
+  categories: [Defekte Oberfläche]
+  department: "Amt für Verkehrsmanagement"
+
+- url: https://www.stadt-koeln.de/artikel/68175/index.html
+  categories: [Schrott-Kfz]
+  department: "Ordnungsamt, Kommunaler Ordnungsdienst"
+
+- url: https://www.stadt-koeln.de/artikel/69260/index.html
+  categories: [Schrottfahrräder]
+  department: "Ordnungsamt, Kommunaler Ordnungsdienst, with the AWB"
+
+- url: https://www.stadt-koeln.de/artikel/03934/index.html
+  categories: [Leuchtmittel defekt, Leuchtmittel tagsüber in Betrieb, Lichtmast defekt]
+  department: "Amt für Verkehrsmanagement; RheinNetz GmbH repairs"
+
+- url: https://www.stadt-koeln.de/artikel/72438/index.html
+  categories: [Leuchtmittel defekt, Leuchtmittel tagsüber in Betrieb, Lichtmast defekt]
+  department: "Amt für Verkehrsmanagement; RheinNetz GmbH repairs"
+
+- url: https://www.stadt-koeln.de/artikel/03941/index.html
+  categories: [Kfz-Ampel defekt, Fußgängerampel defekt, Radfahrerampel defekt, Keine grüne Welle, Zu lange Rotzeit, Zu kurze Grünzeit, Schutzzeit zu kurz]
+  department: "Amt für Verkehrsmanagement, Ampel-Hotline"
+
+- url: https://www.stadt-koeln.de/artikel/03940/index.html
+  categories: [Kfz-Ampel defekt, Fußgängerampel defekt, Radfahrerampel defekt, Keine grüne Welle, Zu lange Rotzeit, Zu kurze Grünzeit, Schutzzeit zu kurz]
+  department: "Amt für Verkehrsmanagement"
+
+- url: https://www.stadt-koeln.de/service/adressen/00068/index.html
+  categories: [Kölner Grün, Spiel- und Bolzplätze]
+  department: "Amt für Landschaftspflege und Grünflächen"
