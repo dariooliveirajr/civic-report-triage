@@ -4,13 +4,28 @@ import { loadConfig } from "../src/shared/config.js";
 const databaseUrl = "postgres://triage:triage@localhost:5432/triage";
 
 describe("loadConfig", () => {
-  it("uses defaults for HOST, PORT and LOG_LEVEL", () => {
+  it("uses defaults for HOST, PORT, LOG_LEVEL and the models", () => {
     expect(loadConfig({ DATABASE_URL: databaseUrl })).toEqual({
       HOST: "0.0.0.0",
       PORT: 3000,
       LOG_LEVEL: "info",
       DATABASE_URL: databaseUrl,
+      LLM_MODEL: "claude-opus-5-5",
+      EMBEDDING_MODEL: "voyage-3.5",
     });
+  });
+
+  it("treats empty values from .env as not set", () => {
+    const config = loadConfig({
+      DATABASE_URL: databaseUrl,
+      LLM_API_KEY: "",
+      LLM_MODEL: "",
+      EMBEDDING_API_KEY: "",
+    });
+
+    expect(config.LLM_API_KEY).toBeUndefined();
+    expect(config.EMBEDDING_API_KEY).toBeUndefined();
+    expect(config.LLM_MODEL).toBe("claude-opus-5-5");
   });
 
   it("reads and coerces valid values", () => {
@@ -21,7 +36,7 @@ describe("loadConfig", () => {
         LOG_LEVEL: "debug",
         DATABASE_URL: databaseUrl,
       }),
-    ).toEqual({
+    ).toMatchObject({
       HOST: "127.0.0.1",
       PORT: 8080,
       LOG_LEVEL: "debug",

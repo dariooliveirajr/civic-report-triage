@@ -1,5 +1,10 @@
 import * as zod from "zod";
 
+/** Empty values (KEY= in .env) count as not set, so defaults apply. */
+function withoutEmptyValues(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(environment).filter(([, value]) => value !== ""));
+}
+
 const configSchema = zod.object({
   HOST: zod.string().min(1).default("0.0.0.0"),
   PORT: zod.coerce.number().int().min(1).max(65535).default(3000),
@@ -7,6 +12,11 @@ const configSchema = zod.object({
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
   DATABASE_URL: zod.url({ protocol: /^postgres(ql)?$/ }),
+  // Optional: without keys the app still lists reports; drafting answers 503.
+  LLM_API_KEY: zod.string().min(1).optional(),
+  LLM_MODEL: zod.string().min(1).default("claude-opus-5-5"),
+  EMBEDDING_API_KEY: zod.string().min(1).optional(),
+  EMBEDDING_MODEL: zod.string().min(1).default("voyage-3.5"),
 });
 
 export type Config = zod.infer<typeof configSchema>;
@@ -17,7 +27,7 @@ export type Config = zod.infer<typeof configSchema>;
  * on bad config.
  */
 export function loadConfig(environment: NodeJS.ProcessEnv = process.env): Config {
-  const result = configSchema.safeParse(environment);
+  const result = configSchema.safeParse(withoutEmptyValues(environment));
   if (!result.success) {
     throw new Error(`Invalid config:\n${zod.prettifyError(result.error)}`);
   }
