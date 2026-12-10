@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A newer push to the same branch cancels the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, typecheck, test, migrate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    services:
+      # Same image as docker-compose.yml, so CI tests the schema the app runs on.
+      db:
+        image: pgvector/pgvector:0.8.7-pg16-trixie
+        env:
+          POSTGRES_USER: triage
+          POSTGRES_PASSWORD: triage
+          POSTGRES_DB: triage
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U triage -d triage"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://triage:triage@localhost:5432/triage
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+
+      # Up, then down and up again: every migration's down part works too.
+      - run: npm run db:migrate
+      - run: npm run db:migrate:down -- 0
+      - run: npm run db:migrate
+
+      - run: npm run test:integration
