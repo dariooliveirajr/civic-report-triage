@@ -10,7 +10,8 @@
     "test:integration": "vitest run int.test --no-file-parallelism",
     "import-reports": "tsx --env-file-if-exists=../../.env src/scripts/import-reports.ts",
     "llm:smoke": "tsx --env-file-if-exists=../../.env src/scripts/llm-smoke.ts",
-    "index-service-pages": "tsx --env-file-if-exists=../../.env src/scripts/index-service-pages.ts"
+    "index-service-pages": "tsx --env-file-if-exists=../../.env src/scripts/index-service-pages.ts",
+    "eval:injection": "tsx --env-file-if-exists=../../.env src/scripts/eval-injection.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
