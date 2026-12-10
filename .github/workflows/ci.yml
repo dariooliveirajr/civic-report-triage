@@ -80,14 +80,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Compose reads the whole file on every command, so every step needs it.
+      - name: Throwaway database password for this run
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+
       - name: Build the images
         run: docker compose -f docker-compose.prod.yml build
 
       - name: Start the production stack
-        run: |
-          # A throwaway password for this run only.
-          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
-          docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 120
+        run: docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 120
 
       - name: Smoke test through nginx
         run: |
@@ -97,7 +101,7 @@ jobs:
 
       - name: Logs on failure
         if: failure()
-        run: POSTGRES_PASSWORD=unused docker compose -f docker-compose.prod.yml logs --no-color
+        run: docker compose -f docker-compose.prod.yml logs --no-color
 
       - name: Push to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
