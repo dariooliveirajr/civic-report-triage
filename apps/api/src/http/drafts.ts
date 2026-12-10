@@ -22,11 +22,9 @@ export const draftRoutes: FastifyPluginAsync<DraftRoutesOptions> = async (
     async (request, reply) => {
       const { llmClient, embeddingClient } = modelClients;
       if (!llmClient || !embeddingClient) {
-        return reply
-          .code(503)
-          .send({
-            error: "Drafting is not configured: LLM_API_KEY and EMBEDDING_API_KEY are needed",
-          });
+        return reply.code(503).send({
+          error: "Drafting is not configured: LLM_API_KEY and EMBEDDING_API_KEY are needed",
+        });
       }
       const report = await getReport(databasePool, request.params.id);
       if (!report) return reply.code(404).send({ error: "Report not found" });
