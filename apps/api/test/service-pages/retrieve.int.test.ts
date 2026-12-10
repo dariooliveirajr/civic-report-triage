@@ -2,14 +2,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { replacePageChunks, type ServicePageChunk } from "../../src/service-pages/repository.js";
 import { reportQueryText, retrieve } from "../../src/service-pages/retrieve.js";
-import { loadConfig } from "../../src/shared/config.js";
+import { testConfig } from "../test-database.js";
 import { createDatabasePool } from "../../src/shared/database.js";
 import { createFakeEmbeddingClient, fakeEmbed } from "../fakes.js";
 
-const config = loadConfig({
-  ...process.env,
-  DATABASE_URL: process.env.DATABASE_URL ?? "postgres://triage:triage@localhost:5432/triage",
-});
+const config = testConfig;
 
 /** Seeds one chunk per page, embedded with the fake embedder. */
 function chunk(url: string, categories: string[], text: string): ServicePageChunk {

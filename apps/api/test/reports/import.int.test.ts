@@ -5,13 +5,10 @@ import type pg from "pg";
 import { importReports } from "../../src/reports/import.js";
 import { mapKoelnRecord } from "../../src/reports/open311/koeln.js";
 import type { Open311Client, Open311Record } from "../../src/reports/open311/types.js";
-import { loadConfig } from "../../src/shared/config.js";
+import { testConfig } from "../test-database.js";
 import { createDatabasePool } from "../../src/shared/database.js";
 
-const config = loadConfig({
-  ...process.env,
-  DATABASE_URL: process.env.DATABASE_URL ?? "postgres://triage:triage@localhost:5432/triage",
-});
+const config = testConfig;
 const fixture: Open311Record[] = JSON.parse(
   readFileSync(new URL("../fixtures/open311/koeln-2026-11-03.json", import.meta.url), "utf8"),
 );

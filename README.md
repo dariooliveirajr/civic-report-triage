@@ -47,7 +47,7 @@ Checks:
 
 ```sh
 npm run lint && npm run typecheck && npm test   # unit tests, no database needed
-npm run test:integration                        # against the Compose database
+npm run test:integration                        # creates and migrates triage_test, then runs against it
 ```
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same checks on every pull request and push to `main`, plus the migrations up, down and up again against a pgvector service container.

@@ -37,6 +37,8 @@ jobs:
 
     env:
       DATABASE_URL: postgres://triage:triage@localhost:5432/triage
+      # Integration tests empty tables: they get their own database (db/prepare-test-database.mjs).
+      TEST_DATABASE_URL: postgres://triage:triage@localhost:5432/triage_test
 
     steps:
       - uses: actions/checkout@v4

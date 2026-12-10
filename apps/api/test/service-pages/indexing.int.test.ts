@@ -4,14 +4,11 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { indexServicePages } from "../../src/service-pages/indexing.js";
 import type { PageFetcher } from "../../src/service-pages/fetch-page.js";
 import type { ServicePageSource } from "../../src/service-pages/sources.js";
-import { loadConfig } from "../../src/shared/config.js";
+import { testConfig } from "../test-database.js";
 import { createDatabasePool } from "../../src/shared/database.js";
 import { createFakeEmbeddingClient } from "../fakes.js";
 
-const config = loadConfig({
-  ...process.env,
-  DATABASE_URL: process.env.DATABASE_URL ?? "postgres://triage:triage@localhost:5432/triage",
-});
+const config = testConfig;
 const html = readFileSync(
   new URL("../fixtures/service-pages/koeln-page.html", import.meta.url),
   "utf8",
