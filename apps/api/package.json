@@ -9,12 +9,15 @@
     "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
     "test:integration": "vitest run int.test --no-file-parallelism",
     "import-reports": "tsx --env-file-if-exists=../../.env src/scripts/import-reports.ts",
-    "llm:smoke": "tsx --env-file-if-exists=../../.env src/scripts/llm-smoke.ts"
+    "llm:smoke": "tsx --env-file-if-exists=../../.env src/scripts/llm-smoke.ts",
+    "index-service-pages": "tsx --env-file-if-exists=../../.env src/scripts/index-service-pages.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
+    "cheerio": "^1.2.0",
     "fastify": "^5.12.8",
     "pg": "^8.23.1",
+    "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

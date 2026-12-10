@@ -37,6 +37,12 @@ Import real Köln reports (whole UTC days, both included; raw responses go to `d
 npm run import-reports -- --from 2026-10-26 --to 2026-11-25   # about 2,100 reports, 1 minute
 ```
 
+Index the service pages listed in [`service-pages/sources.yaml`](service-pages/sources.yaml) (needs `EMBEDDING_API_KEY` for Voyage AI in `.env`):
+
+```sh
+npm run index-service-pages
+```
+
 Checks:
 
 ```sh
