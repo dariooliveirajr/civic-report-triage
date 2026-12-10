@@ -114,6 +114,7 @@ describe("POST /reports/:id/draft", () => {
       status: "drafted",
       draft: draftedAnswer.kind === "answer" ? draftedAnswer.text : "",
       model: "claude-opus-5-5",
+      guard: { verdict: "pass", findings: [] },
       sources: [
         {
           url: "https://www.stadt-koeln.de/muell.html",

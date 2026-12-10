@@ -4,6 +4,7 @@ import { retrieve, type RetrievedChunk } from "../service-pages/retrieve.js";
 import type { EmbeddingClient } from "../shared/embedding-client.js";
 import type { LlmClient } from "../shared/llm-client.js";
 import { applyRules, type Classification } from "../triage/rules.js";
+import { checkDraft, type GuardVerdict } from "./guard.js";
 import { buildDraftRequestText, chunksToDocuments, draftingSystemPrompt } from "./prompt.js";
 
 /** Chunks retrieved per draft. */
@@ -23,7 +24,16 @@ export type DraftSource = {
 };
 
 export type DraftResult = { classification: Classification } & (
-  | { status: "drafted"; draft: string; sources: DraftSource[]; model: string }
+  | {
+      status: "drafted";
+      draft: string;
+      sources: DraftSource[];
+      model: string;
+      /** "flagged" drafts are shown with the guard's findings. */
+      guard: GuardVerdict;
+    }
+  /** The guard withheld the draft, e.g. because it cites nothing. */
+  | { status: "rejected"; draft: null; sources: []; guard: GuardVerdict }
   /** No relevant chunk: the LLM was not called. */
   | { status: "no_source"; draft: null; sources: [] }
   | { status: "refused" | "truncated"; draft: null; sources: [] }
@@ -66,12 +76,22 @@ export async function draftReply(
     return { classification, status: answer.kind, draft: null, sources: [] };
   }
 
+  const sources = citedSources(answer.citations, chunks);
+  const guard = checkDraft(answer.text, {
+    citationCount: sources.length,
+    // Links to the pages themselves are allowed, as are contacts written on them.
+    sourceTexts: chunks.flatMap((chunk) => [chunk.url, chunk.text]),
+  });
+  if (guard.verdict === "rejected") {
+    return { classification, status: "rejected", draft: null, sources: [], guard };
+  }
   return {
     classification,
     status: "drafted",
     draft: answer.text,
-    sources: citedSources(answer.citations, chunks),
+    sources,
     model: answer.model,
+    guard,
   };
 }
 
