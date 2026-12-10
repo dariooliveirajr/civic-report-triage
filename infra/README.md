@@ -24,9 +24,9 @@ The commands use `bash` variables; run them in one terminal session.
 ## 0. Before you start
 
 - An AWS account and the [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), signed in with an administrator profile (`aws configure sso` or `aws configure`).
-- The container images are public. After the first push to `main`, open each package's settings on GitHub
-  (Your profile › Packages › `civic-report-triage-api` and `civic-report-triage-web`) and set the visibility to **Public**.
-  Otherwise the host cannot pull them without a token.
+- The container images on GHCR must be public, so the host can pull them without a token.
+  They are (they follow this public repository); check under Your profile › Packages if a pull is refused.
+- The [GitHub CLI](https://cli.github.com/) for step 9.
 
 ```bash
 export AWS_REGION=eu-central-1
@@ -160,10 +160,83 @@ aws ssm put-parameter --name /$app/DOMAIN --type String --value triage.example.o
 
 Without a `DOMAIN` parameter, v0.1 serves plain HTTP on port 80.
 
-## 9. Deploy
+## 9. Deploy role for GitHub Actions
 
-Deploys are run by GitHub Actions ([`deploy.yml`](../.github/workflows/deploy.yml), issue #19). See
-[Deploying](#deploying) below once that workflow exists.
+The workflows sign in to AWS with a short-lived GitHub OIDC token: there are no AWS keys in GitHub.
+The role may only run commands on the instance tagged `Name=civic-report-triage`,
+and only from `main` or a `v*` tag of this repository.
+
+```bash
+repository=dariooliveirajr/civic-report-triage
+aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com \
+  --client-id-list sts.amazonaws.com
+aws iam create-role --role-name $app-deploy --assume-role-policy-document "{
+  \"Version\": \"2012-10-17\",
+  \"Statement\": [{
+    \"Effect\": \"Allow\",
+    \"Principal\": { \"Federated\": \"arn:aws:iam::$account_id:oidc-provider/token.actions.githubusercontent.com\" },
+    \"Action\": \"sts:AssumeRoleWithWebIdentity\",
+    \"Condition\": {
+      \"StringEquals\": { \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\" },
+      \"StringLike\": { \"token.actions.githubusercontent.com:sub\": [
+        \"repo:$repository:ref:refs/heads/main\",
+        \"repo:$repository:ref:refs/tags/v*\"
+      ] }
+    }
+  }]
+}"
+aws iam put-role-policy --role-name $app-deploy --policy-name run-on-host --policy-document "{
+  \"Version\": \"2012-10-17\",
+  \"Statement\": [
+    { \"Effect\": \"Allow\", \"Action\": \"ssm:SendCommand\",
+      \"Resource\": \"arn:aws:ssm:$AWS_REGION::document/AWS-RunShellScript\" },
+    { \"Effect\": \"Allow\", \"Action\": \"ssm:SendCommand\",
+      \"Resource\": \"arn:aws:ec2:$AWS_REGION:$account_id:instance/*\",
+      \"Condition\": { \"StringEquals\": { \"ssm:resourceTag/Name\": \"$app\" } } },
+    { \"Effect\": \"Allow\", \"Action\": [\"ssm:GetCommandInvocation\", \"ec2:DescribeInstances\"],
+      \"Resource\": \"*\" }
+  ]
+}"
+```
+
+Then tell the workflows where to go (repository variables, not secrets: none of these is secret):
+
+```bash
+gh variable set AWS_REGION --body "$AWS_REGION"
+gh variable set AWS_DEPLOY_ROLE_ARN --body "arn:aws:iam::$account_id:role/$app-deploy"
+gh variable set PUBLIC_URL --body "http://$public_ip"   # or https://<your domain> after step 8
+```
+
+## Deploying
+
+[`deploy.yml`](../.github/workflows/deploy.yml) runs on every `v*` tag and by hand
+(Actions › Deploy › Run workflow, on `main`). It:
+
+1. checks that CI pushed the images for this commit (`sha-<commit>`),
+2. signs in to AWS with the role from step 9,
+3. runs [`deploy.sh`](deploy.sh) on the host through SSM: fetches this commit's Compose file,
+   writes `.env` from Parameter Store, pulls the images and runs `up --wait`
+   (the `migrate` service applies new migrations before the API starts),
+4. checks `PUBLIC_URL/api/health` and `PUBLIC_URL/`.
+
+The same commands by hand, from a shell on the host (step 7):
+
+```bash
+sudo bash -c 'curl -fsSL -o /tmp/deploy.sh https://raw.githubusercontent.com/dariooliveirajr/civic-report-triage/main/infra/deploy.sh && bash /tmp/deploy.sh <full commit sha>'
+```
+
+## Data jobs
+
+[`server-jobs.yml`](../.github/workflows/server-jobs.yml) (Actions › Server jobs › Run workflow) runs one job
+in a one-off container of the deployed API image:
+
+| Job | What it does | Needs |
+|---|---|---|
+| `import-last-30-days` | Imports the last 30 whole days of Köln reports (about 2,100, two minutes) | Nothing |
+| `index-service-pages` | Fetches and embeds the pages in `service-pages/sources.yaml` | `EMBEDDING_API_KEY` |
+
+For the first launch: deploy, then run `import-last-30-days`, then `index-service-pages`.
+Drafts work once both model keys are set (step 1) and the pages are indexed.
 
 ## Tear down
 
