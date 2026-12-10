@@ -29,7 +29,10 @@ docker compose up -d db       # Postgres 16 with pgvector
 npm run db:migrate            # creates the tables and the vector extension
 docker compose up -d api      # API on http://localhost:3000, reloads on save
 curl localhost:3000/health    # {"status":"ok","db":"up"}
+docker compose up -d web      # web app on http://localhost:5173, forwards /api to the API
 ```
+
+Or run the web app on the host: `npm run dev --workspace apps/web` (set `API_PROXY_TARGET` if the API is not on `localhost:3000`).
 
 Import real Köln reports (whole UTC days, both included; raw responses go to `data/snapshots/`):
 

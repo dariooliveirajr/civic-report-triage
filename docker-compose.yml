@@ -43,6 +43,26 @@ services:
       db:
         condition: service_healthy
 
+  web:
+    # Development container: Vite with hot reload, forwarding /api to the api service.
+    image: node:24-trixie-slim
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev --workspace apps/web"
+    environment:
+      API_PROXY_TARGET: http://api:3000
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - .:/app
+      # Own node_modules (Vite's bundler has native binaries), separate from the
+      # api's so the two npm ci runs do not write to the same folder.
+      - web_node_modules:/app/node_modules
+      - web_workspace_node_modules:/app/apps/web/node_modules
+    depends_on:
+      - api
+
 volumes:
   pgdata:
   api_node_modules:
+  web_node_modules:
+  web_workspace_node_modules:
