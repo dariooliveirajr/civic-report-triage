@@ -105,7 +105,7 @@ If the import has not run for a while, steps 2–6 still work on the last snapsh
 
 ## Data model
 
-`reports` and `reports_import_runs` are created in issue #3; `service_page_chunks` in #9, with 1024-dimension vectors from Voyage `voyage-3.5` (chosen in #8). Köln only, so no `city` column ([ADR 0002](decisions/0002-koeln-only-data-model.md)). Field names from Köln are in [03 Data flow](03-data-flow.md#köln-data-structure).
+`reports` and `reports_import_runs` are created in issue #3; `service_page_chunks` in #9, with 1024-dimension vectors from Voyage `voyage-4` ([ADR 0007](decisions/0007-free-model-providers.md)). Köln only, so no `city` column ([ADR 0002](decisions/0002-koeln-only-data-model.md)). Field names from Köln are in [03 Data flow](03-data-flow.md#köln-data-structure).
 
 **`reports`**: one row per Köln report, written by the import script.
 
@@ -124,7 +124,7 @@ If the import has not run for a while, steps 2–6 still work on the last snapsh
 | `raw` | `jsonb` | The whole original record |
 | `source`, `licence`, `fetched_at` | `text`, `text`, `timestamptz` | Provenance on every row |
 
-**`service_page_chunks`**: one row per chunk of a listed service page, written by the indexing script. `id`, `url`, `chunk_index`, `categories text[]`, `text`, `embedding vector(n)`, `source`, `licence`, `fetched_at`; unique on `(url, chunk_index)`. `n` is 1024, the output size of `voyage-3.5`. No vector index yet; one is added in #11 when there is data to measure.
+**`service_page_chunks`**: one row per chunk of a listed service page, written by the indexing script. `id`, `url`, `chunk_index`, `categories text[]`, `text`, `embedding vector(n)`, `source`, `licence`, `fetched_at`; unique on `(url, chunk_index)`. `n` is 1024, the output size of `voyage-4`. No vector index yet; one is added in #11 when there is data to measure.
 
 **`reports_import_runs`**: one row per import run. `id`, `started_at`, `finished_at`, `window_start`, `window_end`, `status` (`running`, `succeeded`, `failed`), `reports_fetched`, `reports_upserted`, `error`. The `finished_at` of the last successful run is the "data as of" time.
 

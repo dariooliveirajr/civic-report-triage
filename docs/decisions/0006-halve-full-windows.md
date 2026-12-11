@@ -39,4 +39,4 @@ Köln's paging returns stable, complete pages, or a second city with a different
 
 ---
 
-[← ADR 0005](0005-domain-prefixed-table-names.md) · [Decisions index](README.md)
+[← ADR 0005](0005-domain-prefixed-table-names.md) · [Decisions index](README.md) · [ADR 0007 →](0007-free-model-providers.md)

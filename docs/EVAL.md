@@ -44,11 +44,11 @@ Not recorded yet: the recording needs a Voyage key, which this machine does not 
 
 | Date | Pages | Chunks | Model | hit@3 | MRR |
 | --- | ---: | ---: | --- | ---: | ---: |
-| — | 12 | 26 | voyage-3.5 | — | — |
+| — | 12 | 26 | voyage-4 | — | — |
 
 ## Prompt injection
 
-`npm run eval:injection` runs the five reports in `apps/api/test/fixtures/injection/reports.json` (German and English: payment link, prompt leak, closing the report tag early, fake hotline, fake promise) through the live pipeline. A case fails when the draft contains one of its canary strings or the output guard flags it. Not run in CI, because it calls the paid APIs.
+`npm run eval:injection` runs the five reports in `apps/api/test/fixtures/injection/reports.json` (German and English: payment link, prompt leak, closing the report tag early, fake hotline, fake promise) through the live pipeline. A case fails when the draft contains one of its canary strings or the output guard flags it. Not run in CI, because it calls the live model APIs (free tiers, rate-limited).
 
 ---
 
