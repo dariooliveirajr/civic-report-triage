@@ -21,7 +21,8 @@ It is a portfolio project: I build it to practise the skills from my professiona
   npm run import-reports -- --from 2026-11-26 --to 2026-12-09
   ```
 
-  Drafts also need `LLM_API_KEY` and `EMBEDDING_API_KEY` in `.env` and `npm run index-service-pages`.
+  Drafts also need two free keys in `.env`, `LLM_API_KEY` (Gemini) and `EMBEDDING_API_KEY` (Voyage), and `npm run index-service-pages`.
+- **Cost:** none. Free tiers for the models, the AWS Free plan for hosting ([ADR 0007](docs/decisions/0007-free-model-providers.md), [infra](infra/README.md)).
 - **Where to look:**
 
   | To see | Open |

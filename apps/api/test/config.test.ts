@@ -10,8 +10,8 @@ describe("loadConfig", () => {
       PORT: 3000,
       LOG_LEVEL: "info",
       DATABASE_URL: databaseUrl,
-      LLM_MODEL: "claude-opus-5-5",
-      EMBEDDING_MODEL: "voyage-3.5",
+      LLM_MODEL: "gemini-3.8-flash",
+      EMBEDDING_MODEL: "voyage-4",
     });
   });
 
@@ -25,7 +25,7 @@ describe("loadConfig", () => {
 
     expect(config.LLM_API_KEY).toBeUndefined();
     expect(config.EMBEDDING_API_KEY).toBeUndefined();
-    expect(config.LLM_MODEL).toBe("claude-opus-5-5");
+    expect(config.LLM_MODEL).toBe("gemini-3.8-flash");
   });
 
   it("reads and coerces valid values", () => {

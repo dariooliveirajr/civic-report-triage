@@ -14,7 +14,7 @@ flowchart LR
   sagsuns["Sag's uns<br/>(the city's reporting app,<br/>not part of this project)"]
   open311["Köln Open311 API<br/>sags-uns.stadt-koeln.de/georeport/v2"]
   pages["Köln service pages<br/>stadt-koeln.de, listed in sources.yaml"]
-  llm["Anthropic API (drafts)<br/>Voyage AI (embeddings)"]
+  llm["Gemini API (drafts)<br/>Voyage AI (embeddings)"]
   clerk["Triage clerk"]
 
   subgraph system["Civic report triage"]
@@ -41,8 +41,8 @@ flowchart LR
 | --- | --- | --- | --- |
 | Köln Open311 GeoReport v2 (`requests.json`) | Reports | Datenlizenz Deutschland – Zero – Version 2.0 | Import script only |
 | Köln service pages listed in [`service-pages/sources.yaml`](../service-pages/sources.yaml) | Knowledge base for drafts | Recorded per page with each chunk | Indexing script only |
-| Anthropic API (Claude Opus 5.5) | Reply drafts with citations | Paid per token; server-side fallback model on a refusal | API server |
-| Voyage AI (`voyage-3.5`, 1024 dimensions, multilingual) | Embeddings for chunks and for the opened report | Paid per token | Indexing script and API server |
+| Gemini API (`gemini-3.8-flash`) | Reply drafts with checked quotes ([ADR 0007](decisions/0007-free-model-providers.md)) | Free tier: rate-limited, prompts may be used by Google; one retry on HTTP 429 | API server |
+| Voyage AI (`voyage-4`, 1024 dimensions, multilingual) | Embeddings for chunks and for the opened report | Free: first 200 million tokens per account | Indexing script and API server |
 
 ## Known constraints of the upstream APIs
 

@@ -8,7 +8,7 @@ A walk through v0.1 for a reviewer or an interview. Times are cumulative.
 
 - The app is running (live URL, or locally with `docker compose up -d` after the steps in the
   [README](../README.md#run-it-locally)), with reports imported and the service pages indexed.
-- Drafting needs both model keys (`LLM_API_KEY`, `EMBEDDING_API_KEY`). Without them the draft button says
+- Drafting needs both model keys (`LLM_API_KEY` for Gemini, `EMBEDDING_API_KEY` for Voyage; both free). Without them the draft button says
   drafting is not configured: show the rest and use the draft from the [tests](../apps/web/test/App.test.tsx)
   or a recorded one to explain step 3.
 - Pick two reports in advance: one **Wilder Müll** report with a clear description, and one **Gully verstopft**
@@ -61,7 +61,7 @@ someone uses it; an import script fills Postgres ([ADR 0001](decisions/README.md
 | Why not let the model answer freely? | The reply must match what the city says; citing passages makes that checkable. |
 | What if a page changes? | Re-indexing replaces its chunks; each chunk keeps its fetch time, shown next to the draft. |
 | Why rules before the LLM? | v0.2: urgency signals must be deterministic and testable. v0.1 passes reports through. |
-| What does a draft cost? | One embedding and one model call with up to five short chunks; see the model provider's pricing. |
+| What does a draft cost? | Nothing: one Voyage embedding (free allowance) and one Gemini call (free tier) with up to five short chunks ([ADR 0007](decisions/0007-free-model-providers.md)). |
 
 ---
 

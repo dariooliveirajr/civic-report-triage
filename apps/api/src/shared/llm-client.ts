@@ -6,7 +6,7 @@ export type CitedPassage = { documentIndex: number; citedText: string };
 
 export type LlmAnswer =
   | { kind: "answer"; text: string; citations: CitedPassage[]; model: string }
-  /** The model (and its fallback) declined; category from stop_details. */
+  /** The model declined (a safety or policy stop); category as the provider names it. */
   | { kind: "refused"; category: string | null }
   /** The answer hit max_tokens; a cut-off draft is not shown. */
   | { kind: "truncated" };
@@ -19,7 +19,7 @@ export type AnswerRequest = {
 };
 
 /**
- * Port to the LLM API (ADR 0003): Claude in production, a fake in tests, so
+ * Port to the LLM API (ADR 0003): Gemini in production, a fake in tests, so
  * CI runs without API keys and drafts in tests are deterministic.
  */
 export interface LlmClient {

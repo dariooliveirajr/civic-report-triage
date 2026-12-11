@@ -1,5 +1,5 @@
-// Live check of both model APIs with the keys in .env. Costs a few cents;
-// never run in CI. Usage: npm run llm:smoke
+// Live check of both model APIs with the keys in .env. Uses the free tiers
+// (Gemini, Voyage); never run in CI. Usage: npm run llm:smoke
 import { loadConfig } from "../shared/config.js";
 import { createModelClients } from "../shared/model-clients.js";
 

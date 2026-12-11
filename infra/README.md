@@ -15,15 +15,25 @@ v0.1 runs on one small EC2 instance with Docker Compose: the same
 | HTTPS | Caddy container if you have a domain, plain HTTP otherwise | Let's Encrypt with no manual renewal |
 | Images | `ghcr.io/dariooliveirajr/civic-report-triage-{api,web}`, pushed by CI from `main` | One build, tested before it ships |
 
-Rough cost in `eu-central-1`: about €25 a month (instance €17, Elastic IP €3.50, 30 GB of gp3 storage €3).
-Model API calls are billed separately by Anthropic and Voyage AI.
+**This project must cost nothing.** The host runs on the AWS **Free plan**, whose starting credits cover it:
+at list prices it uses about $25 of credits a month (instance, Elastic IP, 30 GB of gp3 storage).
+On the Free plan AWS does not charge you; when the credits or the free period run out it asks you to upgrade,
+and without an upgrade the account is closed. Check the current terms when you sign up, and **never upgrade
+to the Paid plan** for this project. Tear the host down before then ([Tear down](#tear-down)) if you want to keep the data.
+The model APIs are free too: Gemini's free tier and Voyage's free `voyage-4` allowance
+([ADR 0007](../docs/decisions/0007-free-model-providers.md)).
 
 Every step below is an AWS CLI command, so the setup can be repeated from scratch.
 The commands use `bash` variables; run them in one terminal session.
 
 ## 0. Before you start
 
-- An AWS account and the [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), signed in with an administrator profile (`aws configure sso` or `aws configure`).
+- An AWS account on the **Free plan** (choose it at sign-up) with a **zero-spend budget**: Billing and Cost Management ›
+  Budgets › Create budget › Use a template › *Zero spend budget*, with your e-mail. It warns you as soon as anything
+  would cost money.
+- A free Gemini API key ([Google AI Studio](https://aistudio.google.com/apikey)) and a free Voyage AI key
+  ([dash.voyageai.com](https://dash.voyageai.com)). Optional: without them the app runs but cannot draft.
+- The [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), signed in with an administrator profile (`aws configure sso` or `aws configure`).
 - The container images on GHCR must be public, so the host can pull them without a token.
   They are (they follow this public repository); check under Your profile › Packages if a pull is refused.
 - The [GitHub CLI](https://cli.github.com/) for step 9.
@@ -44,7 +54,7 @@ aws ssm put-parameter --name /$app/POSTGRES_PASSWORD --type SecureString \
   --value "$(openssl rand -hex 24)"
 
 # Type the key when asked; it is not echoed or saved in the shell history.
-read -rsp "Anthropic API key: " key && echo && \
+read -rsp "Gemini API key: " key && echo && \
   aws ssm put-parameter --name /$app/LLM_API_KEY --type SecureString --value "$key"; unset key
 read -rsp "Voyage AI API key: " key && echo && \
   aws ssm put-parameter --name /$app/EMBEDDING_API_KEY --type SecureString --value "$key"; unset key

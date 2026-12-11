@@ -10,7 +10,7 @@ import { mockServer } from "./mock-server.js";
 const draftedResult: DraftResult = {
   status: "drafted",
   draft: "Vielen Dank für Ihre Meldung. Sperrmüll können Sie online anmelden.",
-  model: "claude-opus-5-5",
+  model: "gemini-3.8-flash",
   guard: { verdict: "pass", findings: [] },
   sources: [
     {

@@ -3,7 +3,7 @@ import { embeddingDimension, type EmbeddingClient } from "./embedding-client.js"
 
 export type VoyageEmbeddingClientOptions = {
   apiKey: string;
-  /** EMBEDDING_MODEL; default voyage-3.5 (multilingual, 1024 dimensions). */
+  /** EMBEDDING_MODEL; default voyage-4 (multilingual, 1024 dimensions, free allowance). */
   model: string;
   /** Texts per request; Voyage accepts up to 1000, fewer keeps requests small. */
   batchSize?: number;
