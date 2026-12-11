@@ -14,10 +14,10 @@ The first release: real Köln reports, a reply draft from the city's service pag
   ([ADR 0006](docs/decisions/0006-halve-full-windows.md)). Timeouts, retries with backoff, upserts, one import run
   logged per import. Source, licence and fetch time are stored with every report (#5, #6, #7).
 - **Service page indexing** of the pages listed in [`service-pages/sources.yaml`](service-pages/sources.yaml)
-  (`npm run index-service-pages`): text extraction, chunks of about 2,400 characters, Voyage AI embeddings
+  (`npm run index-service-pages`): text extraction, chunks of about 2,400 characters, Voyage AI `voyage-4` embeddings
   (1024 dimensions) in pgvector with an HNSW index. 12 pages; the Sag's uns category page covers every report category (#9, #10).
 - **Retrieval** of the closest chunks for a report, pages of the report's category first (#11).
-- **Reply drafts** (`POST /reports/:id/draft`) written by Claude from the retrieved chunks only, with citations.
+- **Reply drafts** (`POST /reports/:id/draft`) written by Gemini (free tier) from the retrieved chunks only; each cited quote is checked word for word against its chunk ([ADR 0007](docs/decisions/0007-free-model-providers.md)).
   A draft is a suggestion for a clerk and is never sent (#8, #13).
 - **Prompt-injection guard**: the report is delimited and treated as data; the output check withholds drafts
   without citations and flags URLs, e-mail addresses and phone numbers that are not in the sources (#14).
@@ -30,6 +30,10 @@ The first release: real Köln reports, a reply draft from the city's service pag
 - **Deployment**: multi-stage non-root images, a production Compose stack with a migration step, an EC2 runbook,
   a deploy workflow over GitHub OIDC and SSM, and manual data jobs for import and indexing (#17, #18, #19).
 - Docs: requirements, use cases, data flow, architecture, six ADRs, a reviewer tour and a demo script (#20).
+
+### Costs
+
+- None: Gemini free tier, Voyage free allowance, and the AWS free plan for hosting.
 
 ### Not in this release
 
