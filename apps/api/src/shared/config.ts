@@ -14,9 +14,9 @@ const configSchema = zod.object({
   DATABASE_URL: zod.url({ protocol: /^postgres(ql)?$/ }),
   // Optional: without keys the app still lists reports; drafting answers 503.
   LLM_API_KEY: zod.string().min(1).optional(),
-  LLM_MODEL: zod.string().min(1).default("claude-opus-5-5"),
+  LLM_MODEL: zod.string().min(1).default("gemini-3.8-flash"),
   EMBEDDING_API_KEY: zod.string().min(1).optional(),
-  EMBEDDING_MODEL: zod.string().min(1).default("voyage-3.5"),
+  EMBEDDING_MODEL: zod.string().min(1).default("voyage-4"),
 });
 
 export type Config = zod.infer<typeof configSchema>;

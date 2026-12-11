@@ -24,7 +24,7 @@ describe("Voyage embedding client", () => {
     const voyage = fakeVoyage();
     const client = createVoyageEmbeddingClient({
       apiKey: "test",
-      model: "voyage-3.5",
+      model: "voyage-4",
       batchSize: 2,
       fetch: voyage.fakeFetch,
     });
@@ -39,7 +39,7 @@ describe("Voyage embedding client", () => {
     const voyage = fakeVoyage();
     const client = createVoyageEmbeddingClient({
       apiKey: "test",
-      model: "voyage-3.5",
+      model: "voyage-4",
       fetch: voyage.fakeFetch,
     });
 
@@ -52,7 +52,7 @@ describe("Voyage embedding client", () => {
   it("throws with the status when Voyage refuses", async () => {
     const client = createVoyageEmbeddingClient({
       apiKey: "wrong",
-      model: "voyage-3.5",
+      model: "voyage-4",
       fetch: async () => new Response("Unauthorized", { status: 401 }),
     });
 

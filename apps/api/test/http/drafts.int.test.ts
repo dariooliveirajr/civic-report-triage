@@ -45,7 +45,7 @@ const draftedAnswer: LlmAnswer = {
     },
     { documentIndex: 7, citedText: "points at a document that was never sent" },
   ],
-  model: "claude-opus-5-5",
+  model: "gemini-3.8-flash",
 };
 
 describe("POST /reports/:id/draft", () => {
@@ -109,7 +109,7 @@ describe("POST /reports/:id/draft", () => {
       classification: {},
       status: "drafted",
       draft: draftedAnswer.kind === "answer" ? draftedAnswer.text : "",
-      model: "claude-opus-5-5",
+      model: "gemini-3.8-flash",
       guard: { verdict: "pass", findings: [] },
       sources: [
         {

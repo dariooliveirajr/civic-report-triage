@@ -17,7 +17,6 @@
     "eval:retrieval": "tsx --env-file-if-exists=../../.env src/scripts/eval-retrieval.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.19.0",
     "cheerio": "^1.2.0",
     "fastify": "^5.12.8",
     "pg": "^8.23.1",
