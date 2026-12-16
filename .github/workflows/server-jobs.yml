@@ -1,6 +1,7 @@
 name: Server jobs
 
-# Data jobs on the EC2 host, started by hand: import Köln reports, index service pages.
+# Data jobs on the EC2 host, started by hand: load the reports snapshot, import Köln reports,
+# index service pages.
 # They run in a one-off container of the deployed api image.
 on:
   workflow_dispatch:
@@ -9,6 +10,7 @@ on:
         description: Which job to run
         type: choice
         options:
+          - load-reports-snapshot
           - import-last-30-days
           - index-service-pages
 
@@ -42,6 +44,9 @@ jobs:
             import-last-30-days)
               # 30 whole UTC days up to yesterday; the script works day by day.
               script="import-reports.js --from $(date -u -d '30 days ago' +%F) --to $(date -u -d yesterday +%F)" ;;
+            load-reports-snapshot)
+              # Köln's report site does not answer cloud servers (ADR 0008).
+              script="load-snapshot.js" ;;
             index-service-pages)
               script="index-service-pages.js" ;;
             *) echo "Unknown job" >&2; exit 1 ;;

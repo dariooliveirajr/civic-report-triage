@@ -11,6 +11,8 @@
     "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
     "test:integration": "vitest run int.test --no-file-parallelism",
     "import-reports": "tsx --env-file-if-exists=../../.env src/scripts/import-reports.ts",
+    "export-snapshot": "tsx --env-file-if-exists=../../.env src/scripts/export-snapshot.ts",
+    "load-snapshot": "tsx --env-file-if-exists=../../.env src/scripts/load-snapshot.ts",
     "llm:smoke": "tsx --env-file-if-exists=../../.env src/scripts/llm-smoke.ts",
     "index-service-pages": "tsx --env-file-if-exists=../../.env src/scripts/index-service-pages.ts",
     "eval:injection": "tsx --env-file-if-exists=../../.env src/scripts/eval-injection.ts",
