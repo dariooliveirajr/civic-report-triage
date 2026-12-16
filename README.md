@@ -12,8 +12,8 @@ It is a portfolio project: I build it to practise the skills from my professiona
 
 - **What it is:** a list of real Köln reports; opening one drafts a reply from the city's service pages, with the
   cited passages shown next to the draft. A suggestion for a clerk, never sent.
-- **Live:** http://13.48.169.194 (AWS Free plan, eu-north-1; plain HTTP until there is a domain). Reports are still loading:
-  Köln's report site does not answer cloud servers, so they arrive through a snapshot (in progress).
+- **Live:** http://13.48.169.194 (AWS Free plan, eu-north-1; plain HTTP until there is a domain). Köln's report site does not
+  answer cloud servers, so reports arrive as a snapshot ([ADR 0008](docs/decisions/0008-reports-snapshot.md)).
 - **Run it locally** (Node 24, Docker), then open http://localhost:5173:
 
   ```sh

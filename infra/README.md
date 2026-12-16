@@ -273,10 +273,22 @@ in a one-off container of the deployed API image:
 
 | Job | What it does | Needs |
 |---|---|---|
-| `import-last-30-days` | Imports the last 30 whole days of Köln reports (about 2,100, two minutes) | Nothing |
+| `load-reports-snapshot` | Loads the reports published with `npm run publish-snapshot` | A published snapshot |
+| `import-last-30-days` | Imports the last 30 whole days of Köln reports (about 2,100, two minutes) | Köln answering the server: it does not today |
 | `index-service-pages` | Fetches and embeds the pages in `service-pages/sources.yaml` | `EMBEDDING_API_KEY` |
 
-For the first launch: deploy, then run `import-last-30-days`, then `index-service-pages`.
+Köln's report site does not answer this server, so reports come as a snapshot
+([ADR 0008](../docs/decisions/0008-reports-snapshot.md)). On your own machine, in the repository folder:
+
+```bash
+npm run import-reports -- --from 2026-11-16 --to 2026-12-15
+```
+
+```bash
+npm run publish-snapshot
+```
+
+For the first launch: deploy, publish a snapshot, run `load-reports-snapshot`, then `index-service-pages`.
 Drafts work once both model keys are set (step 1) and the pages are indexed.
 
 ## Tear down
