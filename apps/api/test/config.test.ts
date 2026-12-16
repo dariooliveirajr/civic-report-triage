@@ -11,8 +11,18 @@ describe("loadConfig", () => {
       LOG_LEVEL: "info",
       DATABASE_URL: databaseUrl,
       LLM_MODEL: "gemini-3.8-flash",
+      LLM_FALLBACK_MODELS: ["gemini-3.5-flash"],
       EMBEDDING_MODEL: "voyage-4",
     });
+  });
+
+  it("reads the fallback models as a comma-separated list", () => {
+    const config = loadConfig({
+      DATABASE_URL: databaseUrl,
+      LLM_FALLBACK_MODELS: " gemini-3.5-flash, gemini-3.6-flash ,",
+    });
+
+    expect(config.LLM_FALLBACK_MODELS).toEqual(["gemini-3.5-flash", "gemini-3.6-flash"]);
   });
 
   it("treats empty values from .env as not set", () => {

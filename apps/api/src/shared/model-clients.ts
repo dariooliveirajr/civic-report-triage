@@ -10,7 +10,11 @@ export type ModelClients = { llmClient?: LlmClient; embeddingClient?: EmbeddingC
 export function createModelClients(config: Config): ModelClients {
   return {
     llmClient: config.LLM_API_KEY
-      ? createGeminiLlmClient({ apiKey: config.LLM_API_KEY, model: config.LLM_MODEL })
+      ? createGeminiLlmClient({
+          apiKey: config.LLM_API_KEY,
+          model: config.LLM_MODEL,
+          fallbackModels: config.LLM_FALLBACK_MODELS,
+        })
       : undefined,
     embeddingClient: config.EMBEDDING_API_KEY
       ? createVoyageEmbeddingClient({

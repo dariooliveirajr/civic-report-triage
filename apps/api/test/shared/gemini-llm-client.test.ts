@@ -193,4 +193,82 @@ describe("verifiedCitations", () => {
       verifiedCitations([{ document: 1, quote: "meldet man telefonisch an." }], documents),
     ).toEqual([]);
   });
+
+  it("moves to the fallback model when the first is overloaded, and reports which model answered", async () => {
+    const server = fakeGemini(
+      { status: 503, body: { error: { message: "high demand" } } },
+      { body: { candidates: candidate({ reply: "ok", citations: [] }).candidates } },
+    );
+    const client = createGeminiLlmClient({
+      apiKey: "k",
+      model: "first",
+      fallbackModels: ["second"],
+      fetch: server.fakeFetch,
+      sleep: noWait,
+    });
+
+    const answer = await client.answerFromDocuments(request);
+
+    expect(server.requests.map(({ url }) => url.match(/models\/([^:]+):/)?.[1])).toEqual([
+      "first",
+      "second",
+    ]);
+    expect(answer).toMatchObject({ kind: "answer", text: "ok", model: "second" });
+  });
+
+  it("moves on after a timeout, and fails with the last reason when every model fails", async () => {
+    let calls = 0;
+    const slowThenOverloaded: typeof fetch = async () => {
+      calls++;
+      if (calls === 1)
+        throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+      return Response.json({ error: { message: "high demand" } }, { status: 503 });
+    };
+    const client = createGeminiLlmClient({
+      apiKey: "k",
+      model: "first",
+      fallbackModels: ["second"],
+      fetch: slowThenOverloaded,
+      sleep: noWait,
+    });
+
+    await expect(client.answerFromDocuments(request)).rejects.toThrow(
+      "Gemini answered 503 for second",
+    );
+    expect(calls).toBe(2);
+  });
+
+  it("does not start another model when the time budget is used up", async () => {
+    let clock = 0;
+    let calls = 0;
+    const overloadedAndSlow: typeof fetch = async () => {
+      calls++;
+      clock += 97_000;
+      return Response.json({ error: { message: "high demand" } }, { status: 503 });
+    };
+    const client = createGeminiLlmClient({
+      apiKey: "k",
+      model: "first",
+      fallbackModels: ["second"],
+      fetch: overloadedAndSlow,
+      sleep: noWait,
+      now: () => clock,
+    });
+
+    await expect(client.answerFromDocuments(request)).rejects.toThrow("503 for first");
+    expect(calls).toBe(1);
+  });
+
+  it("does not try the fallback after a client error", async () => {
+    const server = fakeGemini({ status: 400, body: { error: { message: "bad request" } } });
+    const client = createGeminiLlmClient({
+      apiKey: "k",
+      model: "first",
+      fallbackModels: ["second"],
+      fetch: server.fakeFetch,
+    });
+
+    await expect(client.answerFromDocuments(request)).rejects.toThrow("Gemini answered 400");
+    expect(server.requests).toHaveLength(1);
+  });
 });
