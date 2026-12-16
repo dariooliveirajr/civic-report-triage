@@ -39,6 +39,7 @@ Plain LLM SDK first, no LangChain unless a release needs it.
 - Test: `npm test` (unit, no database); `npm run test:integration` (uses triage_test)
 - Lint: `npm run lint && npm run format:check && npm run typecheck`
 - Import reports: `npm run import-reports -- --from YYYY-MM-DD --to YYYY-MM-DD` (UTC days, inclusive)
+- Publish reports for the server: `npm run publish-snapshot` (after an import; server job `load-reports-snapshot`)
 - Index service pages: `npm run index-service-pages` (needs EMBEDDING_API_KEY)
 - Evals: `npm run eval:retrieval`, `npm run eval:injection` (need model keys)
 - Production stack: `docker compose -f docker-compose.prod.yml up -d --build --wait`

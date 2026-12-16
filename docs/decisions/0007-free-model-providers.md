@@ -51,4 +51,4 @@ and the first 200 million tokens are free per account. This project needs a few 
 
 ---
 
-[← ADR 0006](0006-halve-full-windows.md) · [Decisions index](README.md)
+[← ADR 0006](0006-halve-full-windows.md) · [Decisions index](README.md) · [ADR 0008 →](0008-reports-snapshot.md)

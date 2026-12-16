@@ -50,6 +50,7 @@ Thumbs.db
 # Raw API snapshots and fetched pages (re-creatable by the import and indexing scripts)
 data/snapshots/
 data/pages/
+data/reports-snapshot.json.gz
 
 # Local leftovers to delete by hand
 _to_delete/

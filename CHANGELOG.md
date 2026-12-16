@@ -29,7 +29,10 @@ The first release: real Köln reports, a reply draft from the city's service pag
   built, smoke-tested and pushed to GHCR (#4, #17).
 - **Deployment**: multi-stage non-root images, a production Compose stack with a migration step, an EC2 runbook,
   a deploy workflow over GitHub OIDC and SSM, and manual data jobs for import and indexing (#17, #18, #19).
-- Docs: requirements, use cases, data flow, architecture, six ADRs, a reviewer tour and a demo script (#20).
+- **Reports snapshot**: Köln's report site does not answer cloud servers, so the import runs locally,
+  `npm run publish-snapshot` uploads the reports to a GitHub release, and the server job `load-reports-snapshot`
+  validates and loads them ([ADR 0008](docs/decisions/0008-reports-snapshot.md)).
+- Docs: requirements, use cases, data flow, architecture, eight ADRs, a reviewer tour and a demo script (#20).
 
 ### Costs
 
