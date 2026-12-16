@@ -24,8 +24,16 @@ The model APIs are free too: Gemini's free tier and Voyage's free `voyage-4` all
 ([ADR 0007](../docs/decisions/0007-free-model-providers.md)).
 
 Every step below is an AWS CLI command, so the setup can be repeated from scratch.
-The commands work in zsh (the macOS default) and bash. They share shell variables, so run them in one terminal session;
-in a new terminal, run the block in step 0 again first. A parameter that already exists (`ParameterAlreadyExists`) can be skipped.
+The commands work in zsh (the macOS default) and bash. Run them **from the repository folder** (step 5 reads
+`infra/ec2-user-data.sh`) and in **one terminal session**, because they share shell variables; in a new terminal,
+run the block in step 0 again first. After each step, `echo` the variable it set: an empty value means the step failed.
+A parameter that already exists (`ParameterAlreadyExists`) can be skipped.
+
+The first two lines of step 0 let zsh accept pasted comments (bash ignores the line) and move to the repository
+folder; change the path if you cloned it elsewhere.
+
+The region is `eu-north-1` (Stockholm). A Free plan account may block other regions with a service control policy
+("explicit deny in a service control policy"); pick a region where the commands work and use it everywhere.
 
 ## 0. Before you start
 
@@ -40,7 +48,9 @@ in a new terminal, run the block in step 0 again first. A parameter that already
 - The [GitHub CLI](https://cli.github.com/) for step 9.
 
 ```bash
-export AWS_REGION=eu-central-1
+setopt interactivecomments 2>/dev/null
+cd ~/Downloads/Dario/civic-report-triage
+export AWS_REGION=eu-north-1
 app=civic-report-triage
 account_id=$(aws sts get-caller-identity --query Account --output text)
 ```
@@ -154,20 +164,29 @@ Wait until the instance reports to Systems Manager (one or two minutes), then op
 
 ```bash
 aws ssm describe-instance-information --filters Key=InstanceIds,Values="$instance_id" \
-  --query 'InstanceInformationList[0].PingStatus' --output text   # Online
+  --query 'InstanceInformationList[0].PingStatus' --output text
 aws ssm start-session --target "$instance_id"
-# On the host:
+```
+
+The first command prints `Online`. The second opens a shell **on the host** (prompt `sh-5.2$`), where your Mac's
+variables do not exist. Run this there, then `exit` to return to your Mac:
+
+```bash
 sudo cloud-init status --wait && docker compose version && findmnt /srv/civic-report-triage/data-volume
 ```
 
+It prints `status: done`, the Compose version and the mounted data volume (`xfs`).
+
 ## 8. HTTPS (optional, needs a domain)
+
+**Skip this step if you do not own a domain.** v0.1 then serves plain HTTP on the Elastic IP.
 
 Point an `A` record for your domain at the Elastic IP, then store the domain.
 The next deploy starts Caddy (Compose profile `https`), which gets a Let's Encrypt certificate.
 nginx is then reachable only from the host itself.
 
 ```bash
-aws ssm put-parameter --name /$app/DOMAIN --type String --value triage.example.org
+aws ssm put-parameter --name /$app/DOMAIN --type String --value <your domain>
 ```
 
 Without a `DOMAIN` parameter, v0.1 serves plain HTTP on port 80.
@@ -216,8 +235,10 @@ Then tell the workflows where to go (repository variables, not secrets: none of 
 ```bash
 gh variable set AWS_REGION --body "$AWS_REGION"
 gh variable set AWS_DEPLOY_ROLE_ARN --body "arn:aws:iam::$account_id:role/$app-deploy"
-gh variable set PUBLIC_URL --body "http://$public_ip"   # or https://<your domain> after step 8
+gh variable set PUBLIC_URL --body "http://$public_ip"
 ```
+
+With a domain from step 8, set `PUBLIC_URL` to `https://<your domain>` instead.
 
 ## Deploying
 
