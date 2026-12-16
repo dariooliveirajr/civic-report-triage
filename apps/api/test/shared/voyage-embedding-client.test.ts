@@ -58,4 +58,50 @@ describe("Voyage embedding client", () => {
 
     await expect(client.embedQuery("report")).rejects.toThrow(/401/);
   });
+
+  it("waits and retries on a rate limit: up to 6 times for documents, once for a query", async () => {
+    const waits: number[] = [];
+    let calls = 0;
+    const alwaysLimited: typeof fetch = async () => {
+      calls++;
+      return new Response("rate limited", { status: 429, headers: { "retry-after": "5" } });
+    };
+    const client = createVoyageEmbeddingClient({
+      apiKey: "test",
+      model: "voyage-4",
+      fetch: alwaysLimited,
+      sleep: async (milliseconds) => {
+        waits.push(milliseconds);
+      },
+    });
+
+    await expect(client.embedDocuments(["chunk"])).rejects.toThrow(/429/);
+    expect(calls).toBe(7);
+    expect(waits.every((milliseconds) => milliseconds === 5_000)).toBe(true);
+
+    calls = 0;
+    await expect(client.embedQuery("report")).rejects.toThrow(/429/);
+    expect(calls).toBe(2);
+  });
+
+  it("succeeds when a retry gets through", async () => {
+    const voyage = fakeVoyage();
+    let calls = 0;
+    const limitedOnce: typeof fetch = async (input, init) =>
+      ++calls === 1 ? new Response("rate limited", { status: 429 }) : voyage.fakeFetch(input, init);
+    const waits: number[] = [];
+    const client = createVoyageEmbeddingClient({
+      apiKey: "test",
+      model: "voyage-4",
+      fetch: limitedOnce,
+      sleep: async (milliseconds) => {
+        waits.push(milliseconds);
+      },
+    });
+
+    const vectors = await client.embedDocuments(["chunk"]);
+
+    expect(vectors).toHaveLength(1);
+    expect(waits).toEqual([21_000]);
+  });
 });
