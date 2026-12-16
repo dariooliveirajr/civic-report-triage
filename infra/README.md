@@ -24,7 +24,8 @@ The model APIs are free too: Gemini's free tier and Voyage's free `voyage-4` all
 ([ADR 0007](../docs/decisions/0007-free-model-providers.md)).
 
 Every step below is an AWS CLI command, so the setup can be repeated from scratch.
-The commands use `bash` variables; run them in one terminal session.
+The commands work in zsh (the macOS default) and bash. They share shell variables, so run them in one terminal session;
+in a new terminal, run the block in step 0 again first. A parameter that already exists (`ParameterAlreadyExists`) can be skipped.
 
 ## 0. Before you start
 
@@ -54,10 +55,11 @@ aws ssm put-parameter --name /$app/POSTGRES_PASSWORD --type SecureString \
   --value "$(openssl rand -hex 24)"
 
 # Type the key when asked; it is not echoed or saved in the shell history.
-read -rsp "Gemini API key: " key && echo && \
-  aws ssm put-parameter --name /$app/LLM_API_KEY --type SecureString --value "$key"; unset key
-read -rsp "Voyage AI API key: " key && echo && \
-  aws ssm put-parameter --name /$app/EMBEDDING_API_KEY --type SecureString --value "$key"; unset key
+# printf + read -rs works in both zsh (the macOS default) and bash.
+printf 'Gemini API key: '; read -rs key; echo
+aws ssm put-parameter --name /$app/LLM_API_KEY --type SecureString --value "$key"; unset key
+printf 'Voyage AI API key: '; read -rs key; echo
+aws ssm put-parameter --name /$app/EMBEDDING_API_KEY --type SecureString --value "$key"; unset key
 ```
 
 To change a value later, run the same command with `--overwrite` and deploy again.
