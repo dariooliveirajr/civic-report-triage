@@ -15,6 +15,16 @@ const configSchema = zod.object({
   // Optional: without keys the app still lists reports; drafting answers 503.
   LLM_API_KEY: zod.string().min(1).optional(),
   LLM_MODEL: zod.string().min(1).default("gemini-3.8-flash"),
+  // Comma-separated; tried in order when LLM_MODEL is overloaded or too slow.
+  LLM_FALLBACK_MODELS: zod
+    .string()
+    .default("gemini-3.5-flash")
+    .transform((text) =>
+      text
+        .split(",")
+        .map((name) => name.trim())
+        .filter((name) => name !== ""),
+    ),
   EMBEDDING_API_KEY: zod.string().min(1).optional(),
   EMBEDDING_MODEL: zod.string().min(1).default("voyage-4"),
 });

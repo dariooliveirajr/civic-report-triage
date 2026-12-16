@@ -11,11 +11,26 @@ export type GeminiLlmClientOptions = {
   apiKey: string;
   /** LLM_MODEL; default gemini-3.8-flash (stable, on the free tier). */
   model: string;
+  /**
+   * LLM_FALLBACK_MODELS, tried in order when the model before is overloaded,
+   * rate-limited or too slow. Free-tier capacity comes and goes per model.
+   */
+  fallbackModels?: string[];
   /** For tests: answers instead of the network. */
   fetch?: typeof fetch;
   /** For tests: no real waiting before a retry. */
   sleep?: (milliseconds: number) => Promise<void>;
+  /** For tests: the clock the time budget is measured with. */
+  now?: () => number;
 };
+
+/**
+ * All attempts together stay under nginx's 120 s proxy timeout, so a clerk
+ * gets an error from the API, not a gateway timeout. One attempt waits 45 s.
+ */
+const totalBudgetMilliseconds = 100_000;
+const attemptTimeoutMilliseconds = 45_000;
+const minimumAttemptMilliseconds = 5_000;
 
 /** What the model must return: the draft, and a word-for-word quote per fact it used. */
 const answerJsonSchema = {
@@ -71,7 +86,7 @@ const refusalFinishReasons = new Set([
   "LANGUAGE",
 ]);
 
-/** Statuses worth one more try: rate limit (likely on the free tier) and overload. */
+/** Statuses worth another try or the next model: rate limit (likely on the free tier) and overload. */
 const retryableStatuses = new Set([429, 500, 503]);
 
 const answerFormatInstruction = `Answer as JSON. "reply" is the reply draft. "citations" lists, for each fact the reply uses, the number of the document it comes from and one or two sentences copied word for word from that document.`;
@@ -123,30 +138,47 @@ export function verifiedCitations(
 export function createGeminiLlmClient({
   apiKey,
   model,
+  fallbackModels = [],
   fetch: fetchFunction = globalThis.fetch,
   sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
+  now = Date.now,
 }: GeminiLlmClientOptions): LlmClient {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  // Without fallbacks the one model gets a second try after a short wait.
+  const attemptModels = fallbackModels.length > 0 ? [model, ...fallbackModels] : [model, model];
 
-  async function post(body: object): Promise<Response> {
-    for (let attempt = 1; ; attempt++) {
-      const response = await fetchFunction(endpoint, {
-        method: "POST",
-        // The key goes in a header, never in the URL, so it cannot end up in logs.
-        headers: { "x-goog-api-key": apiKey, "content-type": "application/json" },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(50_000),
-      });
-      if (response.ok || attempt >= 2 || !retryableStatuses.has(response.status)) {
-        return response;
+  async function post(body: object): Promise<{ response: Response; model: string }> {
+    const deadline = now() + totalBudgetMilliseconds;
+    let lastFailure: Error | undefined;
+    for (const [attempt, attemptModel] of attemptModels.entries()) {
+      const remaining = deadline - now();
+      if (remaining < minimumAttemptMilliseconds) break;
+      if (attempt > 0 && attemptModel === attemptModels[attempt - 1]) await sleep(3_000);
+      try {
+        const response = await fetchFunction(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(attemptModel)}:generateContent`,
+          {
+            method: "POST",
+            // The key goes in a header, never in the URL, so it cannot end up in logs.
+            headers: { "x-goog-api-key": apiKey, "content-type": "application/json" },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(Math.min(attemptTimeoutMilliseconds, remaining)),
+          },
+        );
+        if (!retryableStatuses.has(response.status)) return { response, model: attemptModel };
+        lastFailure = new Error(
+          `Gemini answered ${response.status} for ${attemptModel}: ${await response.text()}`,
+        );
+      } catch (error) {
+        if (!(error instanceof Error && error.name === "TimeoutError")) throw error;
+        lastFailure = new Error(`Gemini did not answer in time for ${attemptModel}`);
       }
-      await sleep(3_000);
     }
+    throw lastFailure ?? new Error("Gemini: no time left for an attempt");
   }
 
   return {
     async answerFromDocuments({ system, documents, userText }: AnswerRequest): Promise<LlmAnswer> {
-      const response = await post({
+      const { response, model: answeringModel } = await post({
         systemInstruction: { parts: [{ text: system }] },
         contents: [
           {
@@ -193,7 +225,7 @@ export function createGeminiLlmClient({
         kind: "answer",
         text: parsedAnswer.reply.trim(),
         citations: verifiedCitations(parsedAnswer.citations, documents),
-        model: body.modelVersion ?? model,
+        model: body.modelVersion ?? answeringModel,
       };
     },
   };

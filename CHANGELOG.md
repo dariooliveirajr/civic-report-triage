@@ -18,6 +18,7 @@ The first release: real Köln reports, a reply draft from the city's service pag
   (1024 dimensions) in pgvector with an HNSW index. 12 pages; the Sag's uns category page covers every report category (#9, #10).
 - **Retrieval** of the closest chunks for a report, pages of the report's category first (#11).
 - **Reply drafts** (`POST /reports/:id/draft`) written by Gemini (free tier) from the retrieved chunks only; each cited quote is checked word for word against its chunk ([ADR 0007](docs/decisions/0007-free-model-providers.md)).
+  When the model is overloaded, rate-limited or too slow, the next model in `LLM_FALLBACK_MODELS` answers (default `gemini-3.5-flash`).
   A draft is a suggestion for a clerk and is never sent (#8, #13).
 - **Prompt-injection guard**: the report is delimited and treated as data; the output check withholds drafts
   without citations and flags URLs, e-mail addresses and phone numbers that are not in the sources (#14).

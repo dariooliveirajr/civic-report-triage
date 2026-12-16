@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/dariooliveirajr/civic-report-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/dariooliveirajr/civic-report-triage/actions/workflows/ci.yml)
 
+**▶ Live demo: [http://13.48.169.194](http://13.48.169.194)**: real Köln reports; open one and click *Draft reply*.
+
 A triage assistant for citizen reports to the city of Köln, built on real data. It imports the reports Köln publishes through its Open311 API, sorts them by urgency with a rules engine, and drafts a reply from the city's own service pages, citing the passages each draft is based on. A person checks every draft; nothing is sent anywhere.
 
 It is a portfolio project: I build it to practise the skills from my professional work end to end and to learn RAG and AI-assisted development. v0.1 is due on 2 Dec 2026.
@@ -12,8 +14,10 @@ It is a portfolio project: I build it to practise the skills from my professiona
 
 - **What it is:** a list of real Köln reports; opening one drafts a reply from the city's service pages, with the
   cited passages shown next to the draft. A suggestion for a clerk, never sent.
-- **Live:** http://13.48.169.194 (AWS Free plan, eu-north-1; plain HTTP until there is a domain). Köln's report site does not
-  answer cloud servers, so reports arrive as a snapshot ([ADR 0008](docs/decisions/0008-reports-snapshot.md)).
+- **Live:** [http://13.48.169.194](http://13.48.169.194) (AWS Free plan, eu-north-1; plain HTTP until there is a domain).
+  Köln's report site does not answer cloud servers, so reports arrive as a snapshot
+  ([ADR 0008](docs/decisions/0008-reports-snapshot.md)). Drafts use Gemini's free tier, which can be slow or busy; the app
+  then tries a fallback model.
 - **Run it locally** (Node 24, Docker), then open http://localhost:5173:
 
   ```sh
