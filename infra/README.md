@@ -199,8 +199,14 @@ The workflows sign in to AWS with a short-lived GitHub OIDC token: there are no 
 The role may only run commands on the instance tagged `Name=civic-report-triage`,
 and only from `main` or a `v*` tag of this repository.
 
+GitHub names the repository in the token's subject claim. This repository uses **immutable subjects**, which
+include the owner and repository IDs (`repo:dariooliveirajr@53582656/civic-report-triage@1470209540:…`), so a
+deleted and re-created repository with the same name cannot match. The first command reads the exact prefix
+from GitHub; check that `echo` prints it before going on.
+
 ```bash
-repository=dariooliveirajr/civic-report-triage
+oidc_subject=$(gh api repos/dariooliveirajr/civic-report-triage/actions/oidc/customization/sub --jq .sub_claim_prefix)
+echo "${oidc_subject}"
 aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com \
   --client-id-list sts.amazonaws.com
 aws iam create-role --role-name $app-deploy --assume-role-policy-document "{
@@ -212,8 +218,8 @@ aws iam create-role --role-name $app-deploy --assume-role-policy-document "{
     \"Condition\": {
       \"StringEquals\": { \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\" },
       \"StringLike\": { \"token.actions.githubusercontent.com:sub\": [
-        \"repo:${repository}:ref:refs/heads/main\",
-        \"repo:${repository}:ref:refs/tags/v*\"
+        \"${oidc_subject}:ref:refs/heads/main\",
+        \"${oidc_subject}:ref:refs/tags/v*\"
       ] }
     }
   }]
