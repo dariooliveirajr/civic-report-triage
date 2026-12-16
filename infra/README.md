@@ -27,6 +27,8 @@ Every step below is an AWS CLI command, so the setup can be repeated from scratc
 The commands work in zsh (the macOS default) and bash. Run them **from the repository folder** (step 5 reads
 `infra/ec2-user-data.sh`) and in **one terminal session**, because they share shell variables; in a new terminal,
 run the block in step 0 again first. After each step, `echo` the variable it set: an empty value means the step failed.
+Variables are written as `${name}` where a `:` follows: in zsh, `$account_id:role` would read `:r` as a modifier
+and silently drop it.
 A parameter that already exists (`ParameterAlreadyExists`) can be skipped.
 
 The first two lines of step 0 let zsh accept pasted comments (bash ignores the line) and move to the repository
@@ -90,7 +92,7 @@ aws iam put-role-policy --role-name $app-instance --policy-name read-parameters 
   \"Statement\": [{
     \"Effect\": \"Allow\",
     \"Action\": [\"ssm:GetParameter\", \"ssm:GetParameters\", \"ssm:GetParametersByPath\"],
-    \"Resource\": \"arn:aws:ssm:$AWS_REGION:$account_id:parameter/$app/*\"
+    \"Resource\": \"arn:aws:ssm:${AWS_REGION}:${account_id}:parameter/$app/*\"
   }]
 }"
 aws iam create-instance-profile --instance-profile-name $app-instance
@@ -205,13 +207,13 @@ aws iam create-role --role-name $app-deploy --assume-role-policy-document "{
   \"Version\": \"2012-10-17\",
   \"Statement\": [{
     \"Effect\": \"Allow\",
-    \"Principal\": { \"Federated\": \"arn:aws:iam::$account_id:oidc-provider/token.actions.githubusercontent.com\" },
+    \"Principal\": { \"Federated\": \"arn:aws:iam::${account_id}:oidc-provider/token.actions.githubusercontent.com\" },
     \"Action\": \"sts:AssumeRoleWithWebIdentity\",
     \"Condition\": {
       \"StringEquals\": { \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\" },
       \"StringLike\": { \"token.actions.githubusercontent.com:sub\": [
-        \"repo:$repository:ref:refs/heads/main\",
-        \"repo:$repository:ref:refs/tags/v*\"
+        \"repo:${repository}:ref:refs/heads/main\",
+        \"repo:${repository}:ref:refs/tags/v*\"
       ] }
     }
   }]
@@ -220,9 +222,9 @@ aws iam put-role-policy --role-name $app-deploy --policy-name run-on-host --poli
   \"Version\": \"2012-10-17\",
   \"Statement\": [
     { \"Effect\": \"Allow\", \"Action\": \"ssm:SendCommand\",
-      \"Resource\": \"arn:aws:ssm:$AWS_REGION::document/AWS-RunShellScript\" },
+      \"Resource\": \"arn:aws:ssm:${AWS_REGION}::document/AWS-RunShellScript\" },
     { \"Effect\": \"Allow\", \"Action\": \"ssm:SendCommand\",
-      \"Resource\": \"arn:aws:ec2:$AWS_REGION:$account_id:instance/*\",
+      \"Resource\": \"arn:aws:ec2:${AWS_REGION}:${account_id}:instance/*\",
       \"Condition\": { \"StringEquals\": { \"ssm:resourceTag/Name\": \"$app\" } } },
     { \"Effect\": \"Allow\", \"Action\": [\"ssm:GetCommandInvocation\", \"ec2:DescribeInstances\"],
       \"Resource\": \"*\" }
@@ -234,7 +236,7 @@ Then tell the workflows where to go (repository variables, not secrets: none of 
 
 ```bash
 gh variable set AWS_REGION --body "$AWS_REGION"
-gh variable set AWS_DEPLOY_ROLE_ARN --body "arn:aws:iam::$account_id:role/$app-deploy"
+gh variable set AWS_DEPLOY_ROLE_ARN --body "arn:aws:iam::${account_id}:role/$app-deploy"
 gh variable set PUBLIC_URL --body "http://$public_ip"
 ```
 
